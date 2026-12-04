@@ -6641,18 +6641,21 @@ const QURAN_JUZ_STARTS = [
 ];
 
 const CURATED_RECITERS = [
-  { id:'alafasy', ru:'Мишари Рашид Аль-Афаси', tt:'Мишари Рәшит Әл-Афаси', en:'Mishary Rashid Alafasy', ar:'مشاري راشد العفاسي', style:'Murattal • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', everyAyah:'Alafasy_128kbps' },
-  { id:'sudais', ru:'Абдуррахман Ас-Судайс', tt:'Габдрахман Әс-Сүдәйс', en:'Abdurrahman As-Sudais', ar:'عبد الرحمن السديس', style:'Мекка • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/', everyAyah:'Abdurrahmaan_As-Sudais_192kbps' },
-  { id:'muaiqly', ru:'Махер Аль-Муайкли', tt:'Маһир Әл-Муайкли', en:'Maher Al Muaiqly', ar:'ماهر المعيقلي', style:'Нараспев • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/maher-muaiqly/r3/', everyAyah:'MaherAlMuaiqly128kbps' },
-  { id:'dosari', ru:'Ясир Ад-Досари', tt:'Ясир Әд-Дәүсәри', en:'Yasser Al-Dosari', ar:'ياسر الدوسري', style:'Эмоциональный • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', everyAyah:'Yasser_Ad-Dussary_128kbps' },
-  { id:'husary', ru:'Махмуд Халиль Аль-Хусари', tt:'Мәхмүт Хәлил Әл-Хусари', en:'Mahmoud Khalil Al-Husary', ar:'محمود خليل الحصري', style:'Классика таджвида', mp3Server:'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/', everyAyah:'Husary_128kbps' },
-  { id:'minshawi', ru:'Мухаммад Сиддик Аль-Миншави', tt:'Мөхәммәд Сиддыйк Әл-Миншави', en:'Mohamed Siddiq Al-Minshawi', ar:'محمد صديق المنشاوي', style:'Обучение / Классика', mp3Server:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/', everyAyah:'Minshawy_Murattal_128kbps' },
-  { id:'abdulbasit', ru:'Абдуль-Басит Абдус-Самад', tt:'Габделбасит Габдессамәд', en:'Abdul Basit Abdus Samad', ar:'عبد الباسط عبد الصمد', style:'Муратталь • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/', everyAyah:'Abdul_Basit_Murattal_192kbps' },
-  { id:'ghamdi', ru:'Саад Аль-Гамиди', tt:'Сәгд Әл-Гамиди', en:'Saad Al-Ghamdi', ar:'سعد الغامدي', style:'Спокойный • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/', everyAyah:'Ghamadi_40kbps' },
-  { id:'shuraim', ru:'Сауд Аш-Шурайм', tt:'Сәгуд Әш-Шөрәйм', en:'Saud Al-Shuraim', ar:'سعود الشريم', style:'Мекка • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/saud-shuraim/r1/', everyAyah:'Saood_ash-Shuraym_128kbps' },
-  { id:'shatri', ru:'Абу Бакр Аш-Шатри', tt:'Әбу Бәкер Әш-Шатри', en:'Abu Bakr Al-Shatri', ar:'أبو بكر الشاطري', style:'Мелодичный • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/', everyAyah:'Abu_Bakr_Ash-Shaatree_128kbps' },
-  { id:'ajmi', ru:'Ахмад Аль-Аджами', tt:'Әхмәд Әл-Аҗәми', en:'Ahmad Al-Ajmi', ar:'أحمد العجمي', style:'Глубокий • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/', everyAyah:'ahmed_ibn_ali_al_ajamy_128kbps' },
-  { id:'qatami', ru:'Насер Аль-Катами', tt:'Насыйр Әл-Катами', en:'Nasser Al-Qatami', ar:'ناصر القطامي', style:'Проникновенный • Хафс', mp3Server:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/', everyAyah:'Nasser_Alqatami_128kbps' }
+  { id:'alafasy', ru:'Мишари Рашид Аль-Афаси', tt:'Мишари Рәшит Әл-Афаси', en:'Mishary Rashid Alafasy', ar:'مشاري راشد العفاسي', style:'Murattal • Без VPN (РФ)', qa:'qdc/mishari_al_afasy/murattal/{n}.mp3', isNet:'ar.alafasy', mp3Server:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/', everyAyah:'Alafasy_128kbps', versesPath:'Alafasy/mp3' },
+  { id:'sudais', ru:'Абдуррахман Ас-Судайс', tt:'Габдрахман Әс-Сүдәйс', en:'Abdurrahman As-Sudais', ar:'عبد الرحمن السديس', style:'Мекка • Без VPN (РФ)', qa:'qdc/abdurrahmaan_as_sudais/murattal/{n}.mp3', qaAlt:'quran/abdurrahmaan_as-sudays/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/', everyAyah:'Abdurrahmaan_As-Sudais_192kbps', versesPath:'Sudais/mp3' },
+  { id:'muaiqly', ru:'Махер Аль-Муайкли', tt:'Маһир Әл-Муайкли', en:'Maher Al Muaiqly', ar:'ماهر المعيقلي', style:'Нараспев • Без VPN (РФ)', qa:'quran/maher_256/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/maher-muaiqly/r3/', everyAyah:'MaherAlMuaiqly128kbps' },
+  { id:'dosari', ru:'Ясир Ад-Досари', tt:'Ясир Әд-Дәүсәри', en:'Yasser Al-Dosari', ar:'ياسر الدوسري', style:'Эмоциональный • Без VPN (РФ)', qa:'quran/yasser_ad-dussary/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', everyAyah:'Yasser_Ad-Dussary_128kbps' },
+  { id:'husary', ru:'Махмуд Халиль Аль-Хусари', tt:'Мәхмүт Хәлил Әл-Хусари', en:'Mahmoud Khalil Al-Husary', ar:'محمود خليل الحصري', style:'Классика таджвида • Без VPN', qa:'qdc/khalil_al_husary/murattal/{n}.mp3', qaAlt:'quran/mahmood_khaleel_al-husaree/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/', everyAyah:'Husary_128kbps' },
+  { id:'minshawi', ru:'Мухаммад Сиддик Аль-Миншави', tt:'Мөхәммәд Сиддыйк Әл-Миншави', en:'Mohamed Siddiq Al-Minshawi', ar:'محمد صديق المنشاوي', style:'Классика • Без VPN (РФ)', qa:'qdc/siddiq_minshawi/murattal/{n}.mp3', qaAlt:'quran/muhammad_siddeeq_al-minshaawee/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/', everyAyah:'Minshawy_Murattal_128kbps', versesPath:'Minshawi/Murattal/mp3' },
+  { id:'abdulbasit', ru:'Абдуль-Басит Абдус-Самад', tt:'Габделбасит Габдессамәд', en:'Abdul Basit Abdus Samad', ar:'عبد الباسط عبد الصمد', style:'Муратталь • Без VPN (РФ)', qa:'qdc/abdul_baset/murattal/{n}.mp3', qaAlt:'quran/abdul_basit_murattal/{p3}.mp3', isNet:'ar.abdulbasitmurattal', mp3Server:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/', everyAyah:'Abdul_Basit_Murattal_192kbps', versesPath:'AbdulBaset/Murattal/mp3' },
+  { id:'ghamdi', ru:'Саад Аль-Гамиди', tt:'Сәгд Әл-Гамиди', en:'Saad Al-Ghamdi', ar:'سعد الغامدي', style:'Спокойный • Без VPN (РФ)', qa:'quran/sa3d_al-ghaamidi/complete/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/', everyAyah:'Ghamadi_40kbps' },
+  { id:'shuraim', ru:'Сауд Аш-Шурайм', tt:'Сәгуд Әш-Шөрәйм', en:'Saud Al-Shuraim', ar:'سعود الشريم', style:'Мекка • Без VPN (РФ)', qa:'qdc/saud_ash-shuraym/murattal/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/saud-shuraim/r1/', everyAyah:'Saood_ash-Shuraym_128kbps' },
+  { id:'shatri', ru:'Абу Бакр Аш-Шатри', tt:'Әбу Бәкер Әш-Шатри', en:'Abu Bakr Al-Shatri', ar:'أبو بكر الشاطري', style:'Мелодичный • Без VPN (РФ)', qa:'qdc/abu_bakr_shatri/murattal/{n}.mp3', qaAlt:'quran/abu_bakr_ash-shaatree/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/', everyAyah:'Abu_Bakr_Ash-Shaatree_128kbps', versesPath:'Shatri/mp3' },
+  { id:'ajmi', ru:'Ахмад Аль-Аджами', tt:'Әхмәд Әл-Аҗәми', en:'Ahmad Al-Ajmi', ar:'أحمد العجمي', style:'Глубокий • Без VPN (РФ)', qa:'quran/ahmed_ibn_3ali_al-3ajamy/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/', everyAyah:'ahmed_ibn_ali_al_ajamy_128kbps' },
+  { id:'qatami', ru:'Насер Аль-Катами', tt:'Насыйр Әл-Катами', en:'Nasser Al-Qatami', ar:'ناصر القطامي', style:'Проникновенный • Без VPN (РФ)', qa:'quran/nasser_bin_ali_alqatami/{p3}.mp3', mp3Server:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/', everyAyah:'Nasser_Alqatami_128kbps' },
+  { id:'ayyoob', ru:'Мухаммад Айюб', tt:'Мөхәммәд Әюп', en:'Muhammad Ayyub', ar:'محمد أيوب', style:'Мединский • Без VPN (РФ)', qa:'quran/muhammad_ayyoob/{p3}.mp3', everyAyah:'Muhammad_Ayyoub_128kbps' },
+  { id:'rifai', ru:'Хани Ар-Рифаи', tt:'Һани Әр-Рифагый', en:'Hani Ar-Rifai', ar:'هاني الرفاعي', style:'Мягкий • Без VPN (РФ)', qa:'qdc/hani_ar_rifai/murattal/{n}.mp3', everyAyah:'Hani_Rifai_192kbps' },
+  { id:'tunaiji', ru:'Халифа Ат-Тунайджи', tt:'Хәлифә Әт-Төнәйҗи', en:'Khalifah Al Tunaiji', ar:'خليفة الطنيجي', style:'Чёткий • Без VPN (РФ)', qa:'qdc/khalifah_taniji/murattal/{n}.mp3', everyAyah:'khalefa_al_tunaiji_64kbps' }
 ];
 let dynamicReciters = [];
 try {
@@ -6702,17 +6705,53 @@ function getReciterDisplayName(rec) {
 function pad3(n) { return String(n).padStart(3, '0'); }
 function getSurahAudioKey(recId, surahNum) { return 's_' + recId + '_' + pad3(surahNum); }
 function getAyahAudioKey(recId, surahNum, ayahNum) { return 'a_' + recId + '_' + pad3(surahNum) + '_' + pad3(ayahNum); }
-function getSurahRemoteAudioUrl(rec, surahNum) {
-  if (rec && rec.mp3Server) {
-    const base = rec.mp3Server.endsWith('/') ? rec.mp3Server : (rec.mp3Server + '/');
-    return base + pad3(surahNum) + '.mp3';
+function getSurahRemoteAudioUrls(rec, surahNum, forBrowserFetch = false) {
+  const p3 = pad3(surahNum);
+  const urls = [];
+  const pushQa = (tpl) => {
+    if (!tpl) return;
+    urls.push('https://download.quranicaudio.com/' + tpl.replace('{n}', String(surahNum)).replace('{p3}', p3));
+  };
+  // 1. Приоритет — прямой BunnyCDN (работает в РФ без VPN и Cloudflare, CORS=*)
+  if (rec) {
+    pushQa(rec.qa);
+    pushQa(rec.qaAlt);
+    // 2. Прямой сервер Hetzner (без Cloudflare; подходит для <audio> и нативного Android-загрузчика)
+    if (rec.isNet && (!forBrowserFetch || QuranOffline.isNative())) {
+      urls.push('https://cdn.islamic.network/quran/audio-surah/128/' + rec.isNet + '/' + surahNum + '.mp3');
+    }
+    // 3. Дополнительный резерв MP3Quran
+    if (rec.mp3Server) {
+      const base = rec.mp3Server.endsWith('/') ? rec.mp3Server : (rec.mp3Server + '/');
+      urls.push(base + p3 + '.mp3');
+    }
   }
-  return 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/' + pad3(surahNum) + '.mp3';
+  if (!urls.length) {
+    urls.push('https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/' + surahNum + '.mp3');
+  }
+  return [...new Set(urls)];
+}
+function getSurahRemoteAudioUrl(rec, surahNum) {
+  return getSurahRemoteAudioUrls(rec, surahNum, true)[0];
+}
+function getAyahRemoteAudioUrls(rec, surahNum, ayahNum, gNum, forBrowserFetch = false) {
+  const p3s = pad3(surahNum);
+  const p3a = pad3(ayahNum);
+  const urls = [];
+  const ea = (rec && rec.everyAyah) ? rec.everyAyah : 'Alafasy_128kbps';
+  urls.push('https://everyayah.com/data/' + ea + '/' + p3s + p3a + '.mp3');
+  if (rec && rec.versesPath) {
+    urls.push('https://verses.quran.com/' + rec.versesPath + '/' + p3s + p3a + '.mp3');
+    urls.push('https://audio.qurancdn.com/' + rec.versesPath + '/' + p3s + p3a + '.mp3');
+  }
+  if ((!forBrowserFetch || QuranOffline.isNative()) && gNum) {
+    const isId = (rec && rec.isNet) ? rec.isNet : 'ar.alafasy';
+    urls.push('https://cdn.islamic.network/quran/audio/128/' + isId + '/' + gNum + '.mp3');
+  }
+  return [...new Set(urls)];
 }
 function getAyahRemoteAudioUrl(rec, surahNum, ayahNum, gNum) {
-  const ea = (rec && rec.everyAyah) ? rec.everyAyah : 'Alafasy_128kbps';
-  if (ea) return 'https://everyayah.com/data/' + ea + '/' + pad3(surahNum) + pad3(ayahNum) + '.mp3';
-  return 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + gNum + '.mp3';
+  return getAyahRemoteAudioUrls(rec, surahNum, ayahNum, gNum, true)[0];
 }
 
 // ==========================================
@@ -6810,7 +6849,10 @@ const QuranOffline = {
     if (this.isNative()) return !!window.NamazHost.hasOfflineAudio(key);
     return !!this.offlineAudioMap[key];
   },
-  async downloadAudio(key, url, onProgress) {
+  async downloadAudio(key, urlsOrUrl, onProgress) {
+    const urls = Array.isArray(urlsOrUrl) ? urlsOrUrl.filter(Boolean) : [urlsOrUrl].filter(Boolean);
+    if (!urls.length) throw new Error('No mirror URL');
+
     if (this.isNative()) {
       if (window.NamazHost.hasOfflineAudio(key)) {
         if (onProgress) onProgress(100);
@@ -6819,39 +6861,52 @@ const QuranOffline = {
       return await new Promise((resolve, reject) => {
         window.__nativeAudioCallbacks = window.__nativeAudioCallbacks || {};
         window.__nativeAudioCallbacks[key] = { onProgress, resolve, reject };
-        window.NamazHost.downloadQuranAudio(key, url);
+        window.NamazHost.downloadQuranAudio(key, urls.join('|'));
       });
     }
     const db = await this.openDb();
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const total = parseInt(res.headers.get('content-length') || '0', 10);
-    let blob;
-    if (res.body && res.body.getReader && total > 0) {
-      const reader = res.body.getReader();
-      const chunks = [];
-      let received = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        received += value.length;
-        if (onProgress) onProgress(Math.min(100, Math.round((received * 100) / total)));
+    let lastErr = new Error('Download failed');
+    for (const mirrorUrl of urls) {
+      const ctrl = new AbortController();
+      const hdrTimer = setTimeout(() => ctrl.abort(), 14000);
+      try {
+        const res = await fetch(mirrorUrl, { signal: ctrl.signal });
+        clearTimeout(hdrTimer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const total = parseInt(res.headers.get('content-length') || '0', 10);
+        let blob;
+        if (res.body && res.body.getReader && total > 0) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let received = 0;
+          while (true) {
+            const chunkTimer = setTimeout(() => ctrl.abort(), 20000);
+            const { done, value } = await reader.read().finally(() => clearTimeout(chunkTimer));
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            if (onProgress) onProgress(Math.min(100, Math.round((received * 100) / total)));
+          }
+          blob = new Blob(chunks, { type: 'audio/mpeg' });
+        } else {
+          blob = await res.blob();
+          if (onProgress) onProgress(100);
+        }
+        if (!blob || blob.size < 256) throw new Error('Empty audio');
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('audios', 'readwrite');
+          tx.objectStore('audios').put({ key, blob, bytes: blob.size, ts: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+        this.offlineAudioMap[key] = { bytes: blob.size };
+        return true;
+      } catch (e) {
+        clearTimeout(hdrTimer);
+        lastErr = e;
       }
-      blob = new Blob(chunks, { type: 'audio/mpeg' });
-    } else {
-      blob = await res.blob();
-      if (onProgress) onProgress(100);
     }
-    if (!blob || blob.size < 256) throw new Error('Empty audio');
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction('audios', 'readwrite');
-      tx.objectStore('audios').put({ key, blob, bytes: blob.size, ts: Date.now() });
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => reject(tx.error);
-    });
-    this.offlineAudioMap[key] = { bytes: blob.size };
-    return true;
+    throw lastErr;
   },
   async deleteAudio(key) {
     if (this.isNative()) {
@@ -7016,6 +7071,40 @@ function filterQuranSurahs(query) {
   renderQuranSurahOptions(getFilteredSurahs(query));
 }
 
+async function fetchGitHubMirrorSurah(surahNum) {
+  const base = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/';
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), 14000);
+  try {
+    const [arJ, ruJ, ttJ, enJ, trJ] = await Promise.all([
+      fetch(base + 'ara-quranuthmanihaf/' + surahNum + '.json', { signal: ctrl.signal }).then(r => { if (!r.ok) throw new Error('gh_ar'); return r.json(); }),
+      fetch(base + 'rus-elmirkuliev/' + surahNum + '.json', { signal: ctrl.signal }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(base + 'tat-yakubibnnugman/' + surahNum + '.json', { signal: ctrl.signal }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(base + 'eng-ummmuhammad/' + surahNum + '.json', { signal: ctrl.signal }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(base + 'ara-quranphoneticst-la/' + surahNum + '.json', { signal: ctrl.signal }).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+    const arList = arJ && arJ.chapter ? arJ.chapter : [];
+    if (!arList.length) throw new Error('Malformed GH Quran mirror');
+    const surahInfo = QURAN_SURAHS_INDEX.find(s => s[0] === surahNum);
+    const offset = surahInfo ? surahInfo[5] : 0;
+    const ruList = ruJ && ruJ.chapter ? ruJ.chapter : [];
+    const ttList = ttJ && ttJ.chapter ? ttJ.chapter : [];
+    const enList = enJ && enJ.chapter ? enJ.chapter : [];
+    const trList = trJ && trJ.chapter ? trJ.chapter : [];
+    return arList.map((item, idx) => ({
+      n: item.verse || (idx + 1),
+      g: offset + (item.verse || (idx + 1)),
+      ar: item.text || '',
+      ru: ruList[idx] ? ruList[idx].text : '',
+      tt: ttList[idx] ? ttList[idx].text : '',
+      en: enList[idx] ? enList[idx].text : '',
+      tr: trList[idx] ? trList[idx].text : ''
+    }));
+  } finally {
+    clearTimeout(tm);
+  }
+}
+
 async function fetchOnlineSurah(surahNum) {
   if (quranCache[surahNum]) return quranCache[surahNum];
 
@@ -7026,36 +7115,38 @@ async function fetchOnlineSurah(surahNum) {
     return stored;
   }
 
+  let ayahs = null;
   const surahController = new AbortController();
-  const surahTimeout = setTimeout(() => surahController.abort(), 14000);
-  let data;
+  const surahTimeout = setTimeout(() => surahController.abort(), 10000);
   try {
     const res = await fetch('https://api.alquran.cloud/v1/surah/' + surahNum + '/editions/quran-uthmani,ru.kuliev,tt.nugman,en.sahih,en.transliteration', { signal: surahController.signal });
     if (!res.ok) throw new Error('HTTP error ' + res.status);
-    data = await res.json();
+    const data = await res.json();
+    if (!data || !data.data || data.data.length < 4) throw new Error('Malformed API response');
+
+    const arEdition = data.data[0].ayahs;
+    const ruEdition = data.data[1].ayahs;
+    const ttEdition = data.data[2].ayahs;
+    const enEdition = data.data[3].ayahs;
+    const trEdition = data.data[4] ? data.data[4].ayahs : [];
+    const surahInfo = QURAN_SURAHS_INDEX.find(s => s[0] === surahNum);
+    const offset = surahInfo ? surahInfo[5] : 0;
+
+    ayahs = arEdition.map((item, idx) => ({
+      n: item.numberInSurah,
+      g: offset + item.numberInSurah,
+      ar: item.text,
+      ru: ruEdition[idx] ? ruEdition[idx].text : '',
+      tt: ttEdition[idx] ? ttEdition[idx].text : '',
+      en: enEdition[idx] ? enEdition[idx].text : '',
+      tr: trEdition[idx] ? trEdition[idx].text : ''
+    }));
+  } catch (e) {
+    // Резервный GitHub CDN (работает в РФ без Cloudflare и VPN)
+    ayahs = await fetchGitHubMirrorSurah(surahNum);
   } finally {
     clearTimeout(surahTimeout);
   }
-  if (!data || !data.data || data.data.length < 4) throw new Error('Malformed API response');
-
-  const arEdition = data.data[0].ayahs;
-  const ruEdition = data.data[1].ayahs;
-  const ttEdition = data.data[2].ayahs;
-  const enEdition = data.data[3].ayahs;
-  const trEdition = data.data[4] ? data.data[4].ayahs : [];
-
-  const surahInfo = QURAN_SURAHS_INDEX.find(s => s[0] === surahNum);
-  const offset = surahInfo ? surahInfo[5] : 0;
-
-  const ayahs = arEdition.map((item, idx) => ({
-    n: item.numberInSurah,
-    g: offset + item.numberInSurah,
-    ar: item.text,
-    ru: ruEdition[idx] ? ruEdition[idx].text : '',
-    tt: ttEdition[idx] ? ttEdition[idx].text : '',
-    en: enEdition[idx] ? enEdition[idx].text : '',
-    tr: trEdition[idx] ? trEdition[idx].text : ''
-  }));
 
   quranCache[surahNum] = ayahs;
   QuranOffline.saveText(surahNum, ayahs);
@@ -7336,11 +7427,13 @@ function highlightActiveAyah(ayahNum) {
 }
 
 function stopQuranAudio() {
+  clearQuranAudioWatchdog();
   if (quranAudio) {
     try { quranAudio.pause(); } catch (e) {}
     quranAudio.onended = null;
     quranAudio.onerror = null;
     quranAudio.ontimeupdate = null;
+    quranAudio.oncanplay = null;
     quranAudio = null;
   }
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
@@ -7380,13 +7473,19 @@ function seekQuranAudio(pctVal) {
   }
 }
 
-async function playFullSurahStream(surahNum) {
+let quranAudioWatchdog = null;
+function clearQuranAudioWatchdog() {
+  if (quranAudioWatchdog) { clearTimeout(quranAudioWatchdog); quranAudioWatchdog = null; }
+}
+
+async function playFullSurahStream(surahNum, mirrorIdx = 0) {
   const surah = QURAN_SURAHS_INDEX.find(s => s[0] === surahNum);
   if (!surah) return;
   const rec = getActiveReciter();
+  clearQuranAudioWatchdog();
   if (quranAudio) {
     try { quranAudio.pause(); } catch (e) {}
-    quranAudio.onended = null; quranAudio.onerror = null; quranAudio.ontimeupdate = null;
+    quranAudio.onended = null; quranAudio.onerror = null; quranAudio.ontimeupdate = null; quranAudio.oncanplay = null;
     quranAudio = null;
   }
 
@@ -7400,14 +7499,43 @@ async function playFullSurahStream(surahNum) {
 
   const key = getSurahAudioKey(rec.id, surahNum);
   const offlineUrl = await QuranOffline.getAudioPlayUrl(key);
-  const audioUrl = offlineUrl || getSurahRemoteAudioUrl(rec, surahNum);
+  const mirrors = offlineUrl ? [offlineUrl] : getSurahRemoteAudioUrls(rec, surahNum, false);
+  const audioUrl = mirrors[mirrorIdx];
+  if (!audioUrl) {
+    showToast('⚠️ Не удалось загрузить аудио суры. Попробуйте режим «По аятам» или скачайте офлайн.', 'error');
+    stopQuranAudio();
+    return;
+  }
+
+  let audioLoaded = false;
+  let movedNext = false;
+  const tryNextMirror = () => {
+    if (movedNext || !isSurahPlaying) return;
+    movedNext = true;
+    clearQuranAudioWatchdog();
+    if (mirrorIdx + 1 < mirrors.length) {
+      playFullSurahStream(surahNum, mirrorIdx + 1);
+    } else {
+      showToast('⚠️ Серверы аудио не отвечают. Попробуйте сменить чтеца или режим «По аятам».', 'error');
+      stopQuranAudio();
+    }
+  };
 
   quranAudio = new Audio(audioUrl);
   quranAudio.playbackRate = quranPlaybackRate;
+  quranAudio.oncanplay = () => {
+    audioLoaded = true;
+    clearQuranAudioWatchdog();
+  };
+  quranAudioWatchdog = setTimeout(() => {
+    if (!audioLoaded && isSurahPlaying) tryNextMirror();
+  }, 11000);
+
   quranAudio.ontimeupdate = () => {
     if (!quranAudio) return;
     const cur = quranAudio.currentTime || 0;
     const dur = quranAudio.duration || 0;
+    if (cur > 0.2) { audioLoaded = true; clearQuranAudioWatchdog(); }
     const curEl = document.getElementById('quranTimeCur');
     const durEl = document.getElementById('quranTimeDur');
     const seek = document.getElementById('quranSeekBar');
@@ -7416,6 +7544,7 @@ async function playFullSurahStream(surahNum) {
     if (seek && dur > 0) seek.value = Math.round((cur / dur) * 100);
   };
   quranAudio.onended = () => {
+    clearQuranAudioWatchdog();
     if (quranSleepMinutes === -1) {
       quranSleepMinutes = 0;
       const sb = document.getElementById('btnQuranSleep');
@@ -7428,34 +7557,35 @@ async function playFullSurahStream(surahNum) {
       return;
     }
     if (quranRepeatMode === 'surah') {
-      playFullSurahStream(surahNum);
+      playFullSurahStream(surahNum, 0);
       return;
     }
     if (activePlaylist && activePlaylist.surahs.length) {
       activePlaylist.index++;
       if (activePlaylist.index >= activePlaylist.surahs.length) activePlaylist.index = 0;
       const nextS = activePlaylist.surahs[activePlaylist.index];
-      openQuranSurah(nextS, 1, true).then(() => playFullSurahStream(nextS));
+      openQuranSurah(nextS, 1, true).then(() => playFullSurahStream(nextS, 0));
       return;
     }
     if (surahNum < 114) {
       const nextS = surahNum + 1;
-      openQuranSurah(nextS, 1, true).then(() => playFullSurahStream(nextS));
+      openQuranSurah(nextS, 1, true).then(() => playFullSurahStream(nextS, 0));
     } else {
       stopQuranAudio();
     }
   };
-  quranAudio.onerror = () => {
-    showToast('⚠️ Не удалось загрузить аудио суры. Проверьте интернет или скачайте офлайн.', 'error');
-    stopQuranAudio();
-  };
-  quranAudio.play().catch(() => {
-    showToast('⚠️ Нет интернета. Для офлайн-прослушивания скачайте суру заранее.', 'error');
-    stopQuranAudio();
+  quranAudio.onerror = () => tryNextMirror();
+  quranAudio.play().catch((err) => {
+    if (err && err.name === 'NotAllowedError') {
+      showToast('▶ Нажмите «Слушать суру» ещё раз для старта звука');
+      stopQuranAudio();
+    } else {
+      tryNextMirror();
+    }
   });
 }
 
-async function playAyahAudio(surahNum, ayahNum, gNum) {
+async function playAyahAudio(surahNum, ayahNum, gNum, mirrorIdx = 0) {
   const surah = QURAN_SURAHS_INDEX.find(s => s[0] === surahNum);
   if (!surah) return;
   if (!gNum) gNum = surah[5] + ayahNum;
@@ -7476,27 +7606,28 @@ async function playAyahAudio(surahNum, ayahNum, gNum) {
   if (durEl) durEl.textContent = String(surah[4]);
   if (seek) seek.value = Math.round((ayahNum / surah[4]) * 100);
 
+  clearQuranAudioWatchdog();
   if (quranAudio) {
     try { quranAudio.pause(); } catch (e) {}
-    quranAudio.onended = null; quranAudio.onerror = null; quranAudio.ontimeupdate = null;
+    quranAudio.onended = null; quranAudio.onerror = null; quranAudio.ontimeupdate = null; quranAudio.oncanplay = null;
     quranAudio = null;
   }
 
   const ayahKey = getAyahAudioKey(rec.id, surahNum, ayahNum);
   const offlineUrl = await QuranOffline.getAudioPlayUrl(ayahKey);
-  const audioUrl = offlineUrl || getAyahRemoteAudioUrl(rec, surahNum, ayahNum, gNum);
-  quranAudio = new Audio(audioUrl);
-  quranAudio.playbackRate = quranPlaybackRate;
+  const mirrors = offlineUrl ? [offlineUrl] : getAyahRemoteAudioUrls(rec, surahNum, ayahNum, gNum, false);
+  const audioUrl = mirrors[mirrorIdx];
 
   let hasEnded = false;
   let fallbackUsed = false;
   const onAyahEnd = () => {
     if (hasEnded) return;
     hasEnded = true;
+    clearQuranAudioWatchdog();
     const maxRep = quranRepeatMode === 'ayah3' ? 3 : (quranRepeatMode === 'ayah5' ? 5 : (quranRepeatMode === 'ayahInf' ? 9999 : 1));
     if (isSurahPlaying && ayahRepeatCounter + 1 < maxRep) {
       ayahRepeatCounter++;
-      playAyahAudio(surahNum, ayahNum);
+      playAyahAudio(surahNum, ayahNum, gNum, 0);
       return;
     }
     ayahRepeatCounter = 0;
@@ -7519,6 +7650,11 @@ async function playAyahAudio(surahNum, ayahNum, gNum) {
 
   const speakFallback = () => {
     if (hasEnded || fallbackUsed) return;
+    clearQuranAudioWatchdog();
+    if (mirrorIdx + 1 < mirrors.length) {
+      playAyahAudio(surahNum, ayahNum, gNum, mirrorIdx + 1);
+      return;
+    }
     fallbackUsed = true;
     const curAyah = currentQuranAyahs.find(a => a.n === ayahNum);
     if (curAyah && curAyah.ar && typeof speakArabic === 'function') {
@@ -7529,6 +7665,12 @@ async function playAyahAudio(surahNum, ayahNum, gNum) {
     }
   };
 
+  if (!audioUrl) { speakFallback(); return; }
+  quranAudio = new Audio(audioUrl);
+  quranAudio.playbackRate = quranPlaybackRate;
+  let loaded = false;
+  quranAudio.oncanplay = () => { loaded = true; clearQuranAudioWatchdog(); };
+  quranAudioWatchdog = setTimeout(() => { if (!loaded && isSurahPlaying) speakFallback(); }, 10000);
   quranAudio.onended = onAyahEnd;
   quranAudio.onerror = () => speakFallback();
   quranAudio.play().catch(() => speakFallback());
@@ -7946,10 +8088,12 @@ function selectQuranReciter(recId) {
 
 async function loadMp3QuranCatalog() {
   const btn = document.getElementById('btnLoadAllReciters');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Загрузка 240+ чтецов…'; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Загрузка доп. каталога…'; }
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), 9000);
   try {
     const apiLang = currentLang === 'en' ? 'eng' : 'ru';
-    const res = await fetch('https://www.mp3quran.net/api/v3/reciters?language=' + apiLang);
+    const res = await fetch('https://www.mp3quran.net/api/v3/reciters?language=' + apiLang, { signal: ctrl.signal });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const list = (data.reciters || []).map(r => {
@@ -7966,14 +8110,15 @@ async function loadMp3QuranCatalog() {
       };
     }).filter(Boolean);
 
-    const existingServers = new Set(CURATED_RECITERS.map(c => c.mp3Server));
+    const existingServers = new Set(CURATED_RECITERS.map(c => c.mp3Server).filter(Boolean));
     dynamicReciters = list.filter(x => !existingServers.has(x.mp3Server));
     try { store.set('quran_dynamic_reciters', JSON.stringify(dynamicReciters)); } catch (e) {}
     renderRecitersList();
     showToast('✅ Загружено чтецов: ' + getAllReciters().length);
   } catch (e) {
-    showToast('⚠️ Не удалось загрузить каталог MP3Quran', 'error');
+    showToast('⚠️ Доп. каталог MP3Quran недоступен без VPN; все 15 основных чтецов работают напрямую!', 'error');
   } finally {
+    clearTimeout(tm);
     if (btn) {
       btn.disabled = false;
       const dict = I18N[currentLang] || I18N.ru;
@@ -8002,8 +8147,8 @@ async function downloadCurrentSurahOffline() {
 
   try {
     await fetchOnlineSurah(surah[0]);
-    const remoteUrl = getSurahRemoteAudioUrl(rec, surah[0]);
-    await QuranOffline.downloadAudio(key, remoteUrl, (pct) => {
+    const mirrorUrls = getSurahRemoteAudioUrls(rec, surah[0], !QuranOffline.isNative());
+    await QuranOffline.downloadAudio(key, mirrorUrls, (pct) => {
       if (pctEl) pctEl.textContent = pct + '%';
       if (bar) bar.style.width = pct + '%';
     });
@@ -8048,7 +8193,7 @@ async function runBatchDownload(surahsList, includeAudio) {
         if (includeAudio) {
           const key = getSurahAudioKey(rec.id, sNum);
           if (!QuranOffline.hasAudio(key)) {
-            await QuranOffline.downloadAudio(key, getSurahRemoteAudioUrl(rec, sNum));
+            await QuranOffline.downloadAudio(key, getSurahRemoteAudioUrls(rec, sNum, !QuranOffline.isNative()));
           }
         }
       } catch (e) {}

@@ -110,14 +110,15 @@ class HostBridge(
             val uri = Uri.parse(url)
             val host = (uri.host ?: "").lowercase(Locale.US)
             uri.scheme == "https" && (
-                host == "cdn.mp3quran.net" ||
-                host.endsWith(".mp3quran.net") ||
+                host == "download.quranicaudio.com" ||
+                host == "mirrors.quranicaudio.com" ||
                 host == "everyayah.com" ||
                 host.endsWith(".everyayah.com") ||
                 host == "verses.quran.com" ||
-                host == "cdn.islamic.network" ||
                 host == "audio.qurancdn.com" ||
-                host == "download.quranicaudio.com"
+                host == "cdn.islamic.network" ||
+                host == "cdn.mp3quran.net" ||
+                host.endsWith(".mp3quran.net")
             )
         } catch (_: Exception) {
             false
@@ -208,9 +209,10 @@ class HostBridge(
     }
 
     @JavascriptInterface
-    fun downloadQuranAudio(key: String, url: String) {
+    fun downloadQuranAudio(key: String, urlsSpec: String) {
         val k = safeKey(key)
-        if (k.isBlank() || !isAllowedQuranAudioUrl(url)) {
+        val urls = urlsSpec.split("|").map { it.trim() }.filter { it.isNotEmpty() && isAllowedQuranAudioUrl(it) }
+        if (k.isBlank() || urls.isEmpty()) {
             evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,'invalid_url')")
             return
         }
@@ -223,60 +225,74 @@ class HostBridge(
 
         thread(isDaemon = true, name = "quran-dl-$k") {
             val tmp = File(audioDir(), "$k.tmp")
-            var conn: HttpURLConnection? = null
+            var lastError = "error"
             try {
-                conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15000
-                    readTimeout = 30000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "NamazApp/1.11 Android")
-                }
-                val code = conn.responseCode
-                if (code !in 200..299) {
-                    throw Exception("HTTP $code")
-                }
-                val total = conn.contentLengthLong.coerceAtLeast(0L)
-                var downloaded = 0L
-                var lastPct = -1
-                conn.inputStream.use { input ->
-                    FileOutputStream(tmp).use { out ->
-                        val buf = ByteArray(16384)
-                        while (activeDownloads[k] == true) {
-                            val read = input.read(buf)
-                            if (read <= 0) break
-                            out.write(buf, 0, read)
-                            downloaded += read
-                            if (total > 0) {
-                                val pct = ((downloaded * 100) / total).toInt().coerceIn(0, 100)
-                                if (pct != lastPct && (pct % 5 == 0 || pct == 100)) {
-                                    lastPct = pct
-                                    evalJs("window.__onNativeAudioProgress&&window.__onNativeAudioProgress(${JSONObject.quote(key)},$pct,$downloaded)")
+                for (mirrorUrl in urls) {
+                    if (activeDownloads[k] != true) {
+                        tmp.delete()
+                        evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,'cancelled')")
+                        return@thread
+                    }
+                    var conn: HttpURLConnection? = null
+                    try {
+                        tmp.delete()
+                        conn = (URL(mirrorUrl).openConnection() as HttpURLConnection).apply {
+                            connectTimeout = 10000
+                            readTimeout = 25000
+                            instanceFollowRedirects = true
+                            setRequestProperty("User-Agent", "NamazApp/1.12 Android")
+                        }
+                        val code = conn.responseCode
+                        if (code !in 200..299) {
+                            throw Exception("HTTP $code")
+                        }
+                        val total = conn.contentLengthLong.coerceAtLeast(0L)
+                        var downloaded = 0L
+                        var lastPct = -1
+                        conn.inputStream.use { input ->
+                            FileOutputStream(tmp).use { out ->
+                                val buf = ByteArray(16384)
+                                while (activeDownloads[k] == true) {
+                                    val read = input.read(buf)
+                                    if (read <= 0) break
+                                    out.write(buf, 0, read)
+                                    downloaded += read
+                                    if (total > 0) {
+                                        val pct = ((downloaded * 100) / total).toInt().coerceIn(0, 100)
+                                        if (pct != lastPct && (pct % 5 == 0 || pct == 100)) {
+                                            lastPct = pct
+                                            evalJs("window.__onNativeAudioProgress&&window.__onNativeAudioProgress(${JSONObject.quote(key)},$pct,$downloaded)")
+                                        }
+                                    }
                                 }
                             }
                         }
+                        if (activeDownloads[k] != true) {
+                            tmp.delete()
+                            evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,'cancelled')")
+                            return@thread
+                        }
+                        if (tmp.length() < 256) {
+                            tmp.delete()
+                            throw Exception("empty_file")
+                        }
+                        if (dest.exists()) dest.delete()
+                        if (!tmp.renameTo(dest)) {
+                            tmp.copyTo(dest, overwrite = true)
+                            tmp.delete()
+                        }
+                        evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},true,'ok')")
+                        return@thread
+                    } catch (e: Exception) {
+                        lastError = e.message ?: "error"
+                        try { tmp.delete() } catch (_: Exception) {}
+                    } finally {
+                        try { conn?.disconnect() } catch (_: Exception) {}
                     }
                 }
-                if (activeDownloads[k] != true) {
-                    tmp.delete()
-                    evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,'cancelled')")
-                    return@thread
-                }
-                if (tmp.length() < 256) {
-                    tmp.delete()
-                    throw Exception("empty_file")
-                }
-                if (dest.exists()) dest.delete()
-                if (!tmp.renameTo(dest)) {
-                    tmp.copyTo(dest, overwrite = true)
-                    tmp.delete()
-                }
-                evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},true,'ok')")
-            } catch (e: Exception) {
-                try { tmp.delete() } catch (_: Exception) {}
-                evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,${JSONObject.quote(e.message ?: "error")})")
+                evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,${JSONObject.quote(lastError)})")
             } finally {
                 activeDownloads.remove(k)
-                try { conn?.disconnect() } catch (_: Exception) {}
             }
         }
     }

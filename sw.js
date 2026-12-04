@@ -1,4 +1,4 @@
-const CACHE_NAME = 'namaz-v20';
+const CACHE_NAME = 'namaz-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -37,10 +37,14 @@ self.addEventListener('fetch', (event) => {
 
   // Потоковое/офлайн аудио и API Корана не дублируем в app-shell кэш (ими управляет IndexedDB)
   if (
+    url.origin.includes('quranicaudio.com') ||
     url.origin.includes('mp3quran.net') ||
     url.origin.includes('everyayah.com') ||
+    url.origin.includes('verses.quran.com') ||
+    url.origin.includes('qurancdn.com') ||
     url.origin.includes('islamic.network') ||
     url.origin.includes('alquran.cloud') ||
+    url.origin.includes('raw.githubusercontent.com') ||
     url.pathname.endsWith('.mp3')
   ) {
     return;
