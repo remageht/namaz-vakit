@@ -1,4 +1,4 @@
-const CACHE_NAME = 'namaz-v19';
+const CACHE_NAME = 'namaz-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,17 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Потоковое/офлайн аудио и API Корана не дублируем в app-shell кэш (ими управляет IndexedDB)
+  if (
+    url.origin.includes('mp3quran.net') ||
+    url.origin.includes('everyayah.com') ||
+    url.origin.includes('islamic.network') ||
+    url.origin.includes('alquran.cloud') ||
+    url.pathname.endsWith('.mp3')
+  ) {
+    return;
+  }
 
   // Для API времени намаза — Network-First с сохранением ответа для оффлайна
   if (url.origin.includes('aladhan.com')) {

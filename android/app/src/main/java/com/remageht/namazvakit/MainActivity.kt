@@ -18,9 +18,22 @@ import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.FilterInputStream
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.concurrent.thread
 
 /** JS bridge for Arabic TTS via framework TextToSpeech. */
 class TtsBridge(activity: Activity) {
@@ -79,8 +92,244 @@ class TtsBridge(activity: Activity) {
     }
 }
 
-/** JS bridge: keeps native widgets in sync with the PWA location and sound settings. */
-class HostBridge(private val activity: Activity) {
+/** JS bridge: keeps native widgets in sync and manages offline Quran storage on Android. */
+class HostBridge(
+    private val activity: Activity,
+    private val evalJs: (String) -> Unit
+) {
+    private val activeDownloads = ConcurrentHashMap<String, Boolean>()
+
+    private fun safeKey(raw: String): String =
+        raw.replace(Regex("[^a-zA-Z0-9._-]"), "_").replace("..", "_").take(120)
+
+    private fun textDir(): File = File(activity.filesDir, "quran/text").apply { mkdirs() }
+    private fun audioDir(): File = File(activity.filesDir, "quran/audio").apply { mkdirs() }
+
+    private fun isAllowedQuranAudioUrl(url: String): Boolean {
+        return try {
+            val uri = Uri.parse(url)
+            val host = (uri.host ?: "").lowercase(Locale.US)
+            uri.scheme == "https" && (
+                host == "cdn.mp3quran.net" ||
+                host.endsWith(".mp3quran.net") ||
+                host == "everyayah.com" ||
+                host.endsWith(".everyayah.com") ||
+                host == "verses.quran.com" ||
+                host == "cdn.islamic.network" ||
+                host == "audio.qurancdn.com" ||
+                host == "download.quranicaudio.com"
+            )
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun hasNativeQuranCache(): Boolean = true
+
+    @JavascriptInterface
+    fun saveQuranText(surah: Int, json: String): Boolean {
+        if (surah !in 1..114 || json.isBlank()) return false
+        return try {
+            val target = File(textDir(), "surah_$surah.json")
+            target.writeText(json, Charsets.UTF_8)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun getQuranText(surah: Int): String {
+        if (surah !in 1..114) return ""
+        return try {
+            val target = File(textDir(), "surah_$surah.json")
+            if (target.exists()) target.readText(Charsets.UTF_8) else ""
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    @JavascriptInterface
+    fun deleteQuranSurah(surah: Int): Boolean {
+        if (surah !in 1..114) return false
+        return try {
+            var deleted = false
+            val txt = File(textDir(), "surah_$surah.json")
+            if (txt.exists()) deleted = txt.delete() || deleted
+            val prefix1 = "_s${surah}_"
+            val surahPad = surah.toString().padStart(3, '0')
+            audioDir().listFiles()?.forEach { f ->
+                if (f.name.contains(prefix1) || f.name.endsWith("_$surahPad.mp3") || f.name.contains("_s${surahPad}_")) {
+                    if (f.delete()) deleted = true
+                }
+            }
+            deleted
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun hasOfflineAudio(key: String): Boolean {
+        val k = safeKey(key)
+        if (k.isBlank()) return false
+        val f = File(audioDir(), "$k.mp3")
+        return f.exists() && f.length() > 256
+    }
+
+    @JavascriptInterface
+    fun getOfflineAudioUrl(key: String): String {
+        val k = safeKey(key)
+        if (k.isBlank()) return ""
+        val f = File(audioDir(), "$k.mp3")
+        return if (f.exists() && f.length() > 256) {
+            "https://local.namaz.cache/audio/$k.mp3"
+        } else {
+            ""
+        }
+    }
+
+    @JavascriptInterface
+    fun deleteOfflineAudio(key: String): Boolean {
+        val k = safeKey(key)
+        if (k.isBlank()) return false
+        return try {
+            activeDownloads.remove(k)
+            val f = File(audioDir(), "$k.mp3")
+            val tmp = File(audioDir(), "$k.tmp")
+            var ok = false
+            if (tmp.exists()) tmp.delete()
+            if (f.exists()) ok = f.delete()
+            ok
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun downloadQuranAudio(key: String, url: String) {
+        val k = safeKey(key)
+        if (k.isBlank() || !isAllowedQuranAudioUrl(url)) {
+            evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,'invalid_url')")
+            return
+        }
+        val dest = File(audioDir(), "$k.mp3")
+        if (dest.exists() && dest.length() > 256) {
+            evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},true,'cached')")
+            return
+        }
+        if (activeDownloads.putIfAbsent(k, true) != null) return
+
+        thread(isDaemon = true, name = "quran-dl-$k") {
+            val tmp = File(audioDir(), "$k.tmp")
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "NamazApp/1.11 Android")
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    throw Exception("HTTP $code")
+                }
+                val total = conn.contentLengthLong.coerceAtLeast(0L)
+                var downloaded = 0L
+                var lastPct = -1
+                conn.inputStream.use { input ->
+                    FileOutputStream(tmp).use { out ->
+                        val buf = ByteArray(16384)
+                        while (activeDownloads[k] == true) {
+                            val read = input.read(buf)
+                            if (read <= 0) break
+                            out.write(buf, 0, read)
+                            downloaded += read
+                            if (total > 0) {
+                                val pct = ((downloaded * 100) / total).toInt().coerceIn(0, 100)
+                                if (pct != lastPct && (pct % 5 == 0 || pct == 100)) {
+                                    lastPct = pct
+                                    evalJs("window.__onNativeAudioProgress&&window.__onNativeAudioProgress(${JSONObject.quote(key)},$pct,$downloaded)")
+                                }
+                            }
+                        }
+                    }
+                }
+                if (activeDownloads[k] != true) {
+                    tmp.delete()
+                    evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,'cancelled')")
+                    return@thread
+                }
+                if (tmp.length() < 256) {
+                    tmp.delete()
+                    throw Exception("empty_file")
+                }
+                if (dest.exists()) dest.delete()
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+                evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},true,'ok')")
+            } catch (e: Exception) {
+                try { tmp.delete() } catch (_: Exception) {}
+                evalJs("window.__onNativeAudioDone&&window.__onNativeAudioDone(${JSONObject.quote(key)},false,${JSONObject.quote(e.message ?: "error")})")
+            } finally {
+                activeDownloads.remove(k)
+                try { conn?.disconnect() } catch (_: Exception) {}
+            }
+        }
+    }
+
+    @JavascriptInterface
+    fun cancelAudioDownload(key: String) {
+        activeDownloads.remove(safeKey(key))
+    }
+
+    @JavascriptInterface
+    fun getOfflineStatsJson(): String {
+        return try {
+            val textArr = JSONArray()
+            var totalBytes = 0L
+            textDir().listFiles()?.forEach { f ->
+                if (f.name.startsWith("surah_") && f.name.endsWith(".json")) {
+                    val num = f.name.removePrefix("surah_").removeSuffix(".json").toIntOrNull()
+                    if (num != null) textArr.put(num)
+                    totalBytes += f.length()
+                }
+            }
+            val audioArr = JSONArray()
+            audioDir().listFiles()?.forEach { f ->
+                if (f.name.endsWith(".mp3") && f.length() > 256) {
+                    val obj = JSONObject()
+                    obj.put("key", f.name.removeSuffix(".mp3"))
+                    obj.put("bytes", f.length())
+                    audioArr.put(obj)
+                    totalBytes += f.length()
+                }
+            }
+            JSONObject().apply {
+                put("textSurahs", textArr)
+                put("audioFiles", audioArr)
+                put("totalBytes", totalBytes)
+            }.toString()
+        } catch (_: Exception) {
+            "{\"textSurahs\":[],\"audioFiles\":[],\"totalBytes\":0}"
+        }
+    }
+
+    @JavascriptInterface
+    fun clearQuranOfflineCache(): Boolean {
+        return try {
+            activeDownloads.clear()
+            textDir().listFiles()?.forEach { it.delete() }
+            audioDir().listFiles()?.forEach { it.delete() }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     @JavascriptInterface
     fun syncSettings(lat: Double, lon: Double, method: Int, school: Int, lang: String) {
         syncSettings(lat, lon, method, school, lang, "adhan", 80, true)
@@ -283,7 +532,14 @@ class MainActivity : Activity() {
         if (bridge != null) {
             wv.addJavascriptInterface(bridge, "NamazTts")
         }
-        wv.addJavascriptInterface(HostBridge(this), "NamazHost")
+        wv.addJavascriptInterface(HostBridge(this) { script ->
+            wv.post {
+                try {
+                    wv.evaluateJavascript(script, null)
+                } catch (_: Exception) {
+                }
+            }
+        }, "NamazHost")
 
         wv.webChromeClient = object : WebChromeClient() {
             override fun onGeolocationPermissionsShowPrompt(
@@ -342,6 +598,86 @@ class MainActivity : Activity() {
         }
 
         wv.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val url = request?.url ?: return super.shouldInterceptRequest(view, request)
+                if (url.host == "local.namaz.cache" && (url.path ?: "").startsWith("/audio/")) {
+                    if (request.method.equals("OPTIONS", ignoreCase = true)) {
+                        val cors = hashMapOf(
+                            "Access-Control-Allow-Origin" to "*",
+                            "Access-Control-Allow-Methods" to "GET, HEAD, OPTIONS",
+                            "Access-Control-Allow-Headers" to "Range"
+                        )
+                        return WebResourceResponse("text/plain", "utf-8", 204, "No Content", cors, ByteArrayInputStream(ByteArray(0)))
+                    }
+                    val rawName = (url.path ?: "").removePrefix("/audio/")
+                    val safeName = rawName.replace(Regex("[^a-zA-Z0-9._-]"), "_").replace("..", "_")
+                    val file = File(File(filesDir, "quran/audio"), safeName)
+                    if (!file.exists() || file.length() <= 256L) {
+                        return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return try {
+                        val totalLen = file.length()
+                        val rangeHeader = request.requestHeaders?.entries
+                            ?.firstOrNull { it.key.equals("Range", ignoreCase = true) }?.value
+                        var start = 0L
+                        var end = totalLen - 1L
+                        var isPartial = false
+                        if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
+                            val spec = rangeHeader.removePrefix("bytes=").split(",")[0].trim()
+                            val parts = spec.split("-")
+                            val sPart = parts.getOrNull(0)?.trim().orEmpty()
+                            val ePart = parts.getOrNull(1)?.trim().orEmpty()
+                            if (sPart.isNotEmpty()) {
+                                start = sPart.toLongOrNull() ?: 0L
+                                end = if (ePart.isNotEmpty()) (ePart.toLongOrNull() ?: (totalLen - 1L)) else (totalLen - 1L)
+                            } else if (ePart.isNotEmpty()) {
+                                val suffix = ePart.toLongOrNull() ?: 0L
+                                start = (totalLen - suffix).coerceAtLeast(0L)
+                            }
+                            start = start.coerceIn(0L, totalLen - 1L)
+                            end = end.coerceIn(start, totalLen - 1L)
+                            isPartial = true
+                        }
+                        val len = (end - start) + 1L
+                        val fis = FileInputStream(file)
+                        if (start > 0L) fis.skip(start)
+                        val bounded: InputStream = object : FilterInputStream(fis) {
+                            private var rem = len
+                            override fun read(): Int {
+                                if (rem <= 0L) return -1
+                                val b = super.read()
+                                if (b >= 0) rem--
+                                return b
+                            }
+                            override fun read(b: ByteArray, off: Int, count: Int): Int {
+                                if (rem <= 0L) return -1
+                                val maxRead = minOf(count.toLong(), rem).toInt()
+                                val n = super.read(b, off, maxRead)
+                                if (n > 0) rem -= n.toLong()
+                                return n
+                            }
+                        }
+                        val headers = hashMapOf(
+                            "Access-Control-Allow-Origin" to "*",
+                            "Accept-Ranges" to "bytes",
+                            "Content-Length" to len.toString()
+                        )
+                        if (isPartial) {
+                            headers["Content-Range"] = "bytes $start-$end/$totalLen"
+                            WebResourceResponse("audio/mpeg", null, 206, "Partial Content", headers, bounded)
+                        } else {
+                            WebResourceResponse("audio/mpeg", null, 200, "OK", headers, bounded)
+                        }
+                    } catch (_: Exception) {
+                        WebResourceResponse("text/plain", "utf-8", 500, "Error", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+                    }
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: WebResourceRequest?
