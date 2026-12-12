@@ -1,6 +1,6 @@
 // build.js — собирает корневой index.html из исходников в src/:
-//   src/index.template.html (+ токены __NAMAZ_CSS__ / __NAMAZ_SPLASH_JS__ / __NAMAZ_APP_JS__)
-//   + src/styles.css + src/splash.js + src/app.js
+//   src/index.template.html (+ токены __NAMAZ_CSS__ / __NAMAZ_APP_JS__)
+//   + src/styles.css + src/app.js
 // После сборки синхронизирует PWA-копии (desktop/app, android assets) через desktop/sync-assets.js.
 // Флаги: --no-sync (не копировать), --watch (пересборка при изменениях в src/)
 const fs = require('fs');
@@ -12,7 +12,6 @@ const srcDir = path.join(root, 'src');
 
 const TOKENS = {
   '__NAMAZ_CSS__': 'styles.css',
-  '__NAMAZ_SPLASH_JS__': 'splash.js',
   '__NAMAZ_APP_JS__': 'app.js',
 };
 

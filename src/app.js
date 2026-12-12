@@ -7568,27 +7568,14 @@ window.addEventListener('beforeprint', () => {
 });
 
 // ==========================================
-// 12. SPLASH: АНИМАЦИЯ ПОЯВЛЕНИЯ (золотой аят)
+// 12. INTRO ПЕРВОГО ЭКРАНА: аят дня (интегрировано в приложение, без splash-оверлея)
 // ==========================================
-(function initSplash() {
-  const splash = document.getElementById('splash');
-  if (!splash) { document.body.classList.remove('splashing'); return; }
-  // В Electron-оболочке нативное splash-окно уже показано — HTML-splash не дублируем
-  if (window.NamazDesktop && window.NamazDesktop.isDesktop) {
-    if (splash.parentNode) splash.parentNode.removeChild(splash);
-    document.body.classList.remove('splashing');
-    document.body.classList.add('revealed');
-    return;
-  }
-  if (splash.classList.contains('sp-hide')) {
-    document.body.classList.remove('splashing');
-    document.body.classList.add('revealed');
-    if (splash.parentNode) splash.parentNode.removeChild(splash);
-    return;
-  }
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const SPLASH_AYAHS = [
+(function initIntro() {
+  const arEl = document.getElementById('introAyahAr');
+  const trEl = document.getElementById('introAyahTr');
+  const srcEl = document.getElementById('introAyahSrc');
+  if (!arEl || !trEl || !srcEl) return;
+  const INTRO_AYAHS = [
     {
       ar: 'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
       ru: 'Поистине, молитва предписана верующим в определённое время.',
@@ -7613,48 +7600,8 @@ window.addEventListener('beforeprint', () => {
   ];
   const lang = (typeof currentLang !== 'undefined' && currentLang) || 'ru';
   const pick = (o) => o[lang] || o.ru;
-  const ayah = SPLASH_AYAHS[Math.floor(Date.now() / 86400000) % SPLASH_AYAHS.length];
-  document.getElementById('spAyahAr').textContent = ayah.ar;
-  document.getElementById('spAyahTr').textContent = pick(ayah);
-  document.getElementById('spAyahSrc').textContent = pick(ayah.src);
-  document.getElementById('spTitle').textContent = ({ ru: 'НАМАЗ', tt: 'НАМАЗ', en: 'NAMAZ' })[lang] || 'НАМАЗ';
-  document.getElementById('spLoadText').textContent = ({ ru: 'Загрузка…', tt: 'Йөкләнә…', en: 'Loading…' })[lang] || 'Загрузка…';
-  document.getElementById('spSkip').textContent = ({ ru: 'коснитесь, чтобы пропустить', tt: 'үткәрү өчен тиегез', en: 'tap to skip' })[lang] || 'коснитесь, чтобы пропустить';
-
-  const dust = document.getElementById('spDust');
-  if (dust && !reduce) {
-    for (let i = 0; i < 18; i++) {
-      const p = document.createElement('i');
-      const size = 2 + Math.random() * 3;
-      p.style.left = (Math.random() * 100) + '%';
-      p.style.width = size + 'px';
-      p.style.height = size + 'px';
-      p.style.setProperty('--dx', ((Math.random() * 2 - 1) * 60) + 'px');
-      p.style.animationDuration = (7 + Math.random() * 9) + 's';
-      p.style.animationDelay = (-Math.random() * 12) + 's';
-      dust.appendChild(p);
-    }
-  }
-
-  let done = false;
-  let hardTimer = null;
-  function finish() {
-    if (done) return;
-    done = true;
-    if (hardTimer) clearTimeout(hardTimer);
-    splash.removeEventListener('click', finish);
-    window.removeEventListener('keydown', onKey);
-    splash.classList.add('sp-hide');
-    document.body.classList.remove('splashing');
-    document.body.classList.add('revealed');
-    setTimeout(() => { if (splash.parentNode) splash.parentNode.removeChild(splash); }, reduce ? 0 : 760);
-  }
-  function onKey(e) {
-    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
-  }
-  splash.addEventListener('click', finish);
-  window.addEventListener('keydown', onKey);
-  // Приложение уже готово под splash (офлайн-расчёт мгновенный); держим минимум для анимации
-  setTimeout(finish, reduce ? 300 : 4600);
-  hardTimer = setTimeout(finish, reduce ? 600 : 6000);
+  const ayah = INTRO_AYAHS[Math.floor(Date.now() / 86400000) % INTRO_AYAHS.length];
+  arEl.textContent = ayah.ar;
+  trEl.textContent = pick(ayah);
+  srcEl.textContent = pick(ayah.src);
 })();

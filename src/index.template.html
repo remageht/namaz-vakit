@@ -15,49 +15,7 @@
 
 <style>__NAMAZ_CSS__</style>
 </head>
-<body class="splashing">
-<div id="splash" role="status" aria-label="Загрузка приложения">
-  <div class="sp-glow g1"></div>
-  <div class="sp-glow g2"></div>
-  <div class="sp-rays"></div>
-  <div class="sp-grain"></div>
-  <div class="sp-dust" id="spDust"></div>
-  <div class="sp-inner">
-    <svg class="sp-emblem" viewBox="0 0 120 120" aria-hidden="true">
-      <defs>
-        <linearGradient id="spGold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f7e8a4"/>
-          <stop offset=".5" stop-color="#d4af37"/>
-          <stop offset="1" stop-color="#9c7a1e"/>
-        </linearGradient>
-        <filter id="spGlowF" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="3" result="b"/>
-          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <mask id="spMoonMask">
-          <rect width="120" height="120" fill="#fff"/>
-          <circle cx="70" cy="54" r="24" fill="#000"/>
-        </mask>
-      </defs>
-      <g class="sp-star" fill="none" stroke="url(#spGold)" stroke-width="1.4" opacity=".85">
-        <rect x="32" y="32" width="56" height="56"/>
-        <rect x="32" y="32" width="56" height="56" transform="rotate(45 60 60)"/>
-      </g>
-      <circle class="sp-crescent" cx="60" cy="60" r="27" fill="url(#spGold)" mask="url(#spMoonMask)" filter="url(#spGlowF)"/>
-      <circle class="sp-crescent" cx="84" cy="40" r="2.4" fill="#f7e8a4"/>
-    </svg>
-    <div class="sp-title" id="spTitle">НАМАЗ</div>
-    <div class="sp-rule"></div>
-    <div class="sp-ayah-ar" id="spAyahAr" lang="ar" dir="rtl"></div>
-    <div class="sp-ornament">✦ ✦ ✦</div>
-    <div class="sp-ayah-tr" id="spAyahTr"></div>
-    <div class="sp-ayah-src" id="spAyahSrc"></div>
-    <div class="sp-load"><i></i></div>
-    <div class="sp-load-text" id="spLoadText">Загрузка…</div>
-  </div>
-  <div class="sp-skip" id="spSkip">коснитесь, чтобы пропустить</div>
-</div>
-<script>__NAMAZ_SPLASH_JS__</script>
+<body>
 <div id="taskbar"><span class="dot"></span><span id="tbText">…</span></div>
 
 <header>
@@ -97,6 +55,26 @@
 <main>
 <!-- ВРЕМЯ НАМАЗА -->
 <section id="p-times" class="page active">
+  <div class="intro" id="intro">
+    <svg class="intro-emblem" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="introGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f7e8a4"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#9c7a1e"/>
+        </linearGradient>
+        <mask id="introMoonMask"><rect width="120" height="120" fill="#fff"/><circle cx="70" cy="54" r="24" fill="#000"/></mask>
+      </defs>
+      <g fill="none" stroke="url(#introGold)" stroke-width="1.4" opacity=".85">
+        <rect x="32" y="32" width="56" height="56"/><rect x="32" y="32" width="56" height="56" transform="rotate(45 60 60)"/>
+      </g>
+      <circle cx="60" cy="60" r="27" fill="url(#introGold)" mask="url(#introMoonMask)"/>
+      <circle cx="84" cy="40" r="2.4" fill="#f7e8a4"/>
+    </svg>
+    <div class="intro-ayah-ar" id="introAyahAr" lang="ar" dir="rtl"></div>
+    <div class="intro-ayah-tr" id="introAyahTr"></div>
+    <div class="intro-ayah-src" id="introAyahSrc"></div>
+  </div>
+
+
   <div class="card next-card">
     <div class="label" data-i18n="nextPrayer">Следующий намаз</div>
     <div class="name" id="nextName">—</div>

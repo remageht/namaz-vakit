@@ -22,7 +22,6 @@
     "files": [
       "main.js",
       "preload.js",
-      "splash.html",
       "app/**/*",
       "package.json"
     ],

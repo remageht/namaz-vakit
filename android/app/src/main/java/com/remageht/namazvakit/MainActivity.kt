@@ -525,6 +525,8 @@ class MainActivity : Activity() {
 
         val wv = WebView(this)
         webView = wv
+        // Фон совпадает с системным splash: до первой отрисовки страницы нет белого кадра
+        wv.setBackgroundColor(android.graphics.Color.parseColor("#06281F"))
 
         val st = wv.settings
         st.javaScriptEnabled = true

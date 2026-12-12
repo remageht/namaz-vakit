@@ -16,16 +16,16 @@ PWA-приложение + виджет Windows: время намаза, обр
 
 ## Заставка / Splash
 
-Кинематографичный экран появления во всех средах: изумрудный фон, золотые лучи и частицы,
-полумесяц в восьмиконечной звезде (rub el hizb), shimmer-заголовок и **аят дня золотой
-арабской каллиграфией** с переводом RU/TT/EN и ссылкой на суру.
+Отдельного экрана-заставки нет: **эмблема и аят дня интегрированы в первый экран приложения**
+(блок `.intro` вверху вкладки «Время» — обычный контент, он не запускается и не закрывается).
+Появление — один короткий stagger на `transform/opacity` при первой отрисовке (~0.9 с суммарно),
+без blur/blend-эффектов и таймеров: приложение доступно сразу.
 
-- **PWA / WebView** — HTML-splash внутри `index.html` (0 мс офлайн-расчёт идёт под splash).
-- **Windows / Linux / macOS (Electron)** — отдельное нативное splash-окно (`desktop/splash.html`)
-  с плавной передачей основному окну.
-- **Android** — системный `SplashScreen` (API 31+, `windowSplashScreenAnimatedIcon`) и
-  брендовый `windowBackground` для Android 8–11.
-- Пропуск по тапу/Escape, поддержка `prefers-reduced-motion`, самоочистка из DOM.
+- **PWA / WebView / Electron** — главное окно открывается сразу; intro — часть страницы.
+- **Android** — только обязательный системный `SplashScreen` (API 31+,
+  `windowSplashScreenAnimatedIcon`) и брендовый `windowBackground` для Android 8–11;
+  фон WebView совпадает с ним, поэтому кадра-перехода не видно.
+- Поддержка `prefers-reduced-motion`: анимации отключаются.
 
 ## Сборка Android
 
@@ -49,7 +49,7 @@ JAVA_HOME="<path-to-jdk-17+>" gradle :app:assembleDebug
 - 🌙 **Утреннее уведомление**: BalloonTip с именем дня при первом запуске виджета
 - 📴 **Офлайн-расчёт**: при недоступности API виджет считает время методом Egypt (Fajr 19.5°, Isha 17.5°), Ханафи, погрешность ≤2 мин
 - 📦 **PWA**: manifest.json, Service Worker cache-first, иконки 192/512 (полумесяц), установка: Android → ⋮ → Установить, iPhone → Поделиться → На экран Домой
-- ✨ **Заставка**: нативный splash в PWA / Electron / Android с золотой каллиграфией аята дня, пропускается, уважает reduced-motion
+- ✨ **Первый экран**: эмблема и аят дня встроены в приложение (блок `.intro`), короткая лёгкая анимация появления только на `transform/opacity`, уважает reduced-motion
 
 ## Установка
 
@@ -99,9 +99,8 @@ http://localhost:8000
 
 | Исходник | Что содержит |
 |----------|--------------|
-| `src/index.template.html` | Скелет страницы и разметка, токены `__NAMAZ_CSS__` / `__NAMAZ_SPLASH_JS__` / `__NAMAZ_APP_JS__` |
+| `src/index.template.html` | Скелет страницы и разметка, токены `__NAMAZ_CSS__` / `__NAMAZ_APP_JS__` |
 | `src/styles.css` | Все стили |
-| `src/splash.js` | JS заставки |
 | `src/app.js` | Вся логика приложения (~7 300 строк) |
 
 ```bash
@@ -143,7 +142,6 @@ node scripts/check-js.js       # синтаксис JS + контроль син
 | `src/index.template.html` | Скелет и разметка PWA (табы Время / Кибла / Намаз / Имена / Настройки и др.) |
 | `src/styles.css` | Все стили приложения |
 | `src/app.js` | Вся логика PWA: время намаза, Кибла, Коран, 99 имён, уроки |
-| `src/splash.js` | JS заставки |
 | `scripts/build.js` | Сборка `index.html` из `src/` + синхронизация копий PWA |
 | `manifest.json` | Конфигурация PWA: name/short_name Намаз, standalone, `#06281f`, иконки 192/512 |
 | `sw.js` | Service Worker: Cache-First, кэш `namaz-v1`, `skipWaiting()`, `clients.claim()` |
