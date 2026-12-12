@@ -1578,8 +1578,10 @@
   }
   .intro-ayah-tr { color: var(--text); opacity: .92; font-size: 13.5px; line-height: 1.55; max-width: 46ch; margin: 6px auto 0; animation: introUp .55s .32s cubic-bezier(.16,1,.3,1) both; }
   .intro-ayah-src { color: var(--gold); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; margin-top: 6px; animation: introUp .55s .4s cubic-bezier(.16,1,.3,1) both; }
+  .intro-hadith { color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 48ch; margin: 12px auto 0; padding-top: 10px; border-top: 1px solid rgba(212,175,55,.18); animation: introUp .55s .48s cubic-bezier(.16,1,.3,1) both; }
+  .intro-hadith-src { color: var(--gold); opacity: .85; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px; animation: introUp .55s .54s cubic-bezier(.16,1,.3,1) both; }
 
   @media (prefers-reduced-motion: reduce) {
     header, nav.tabs, #p-times .next-card,
-    .intro-emblem, .intro-ayah-ar, .intro-ayah-tr, .intro-ayah-src { animation: none !important; }
+    .intro-emblem, .intro-ayah-ar, .intro-ayah-tr, .intro-ayah-src, .intro-hadith, .intro-hadith-src { animation: none !important; }
   }

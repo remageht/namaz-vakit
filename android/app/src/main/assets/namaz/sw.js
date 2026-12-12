@@ -1,4 +1,4 @@
-const CACHE_NAME = 'namaz-v23';
+const CACHE_NAME = 'namaz-v24';
 const ASSETS = [
   './',
   './index.html',

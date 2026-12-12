@@ -7575,6 +7575,9 @@ window.addEventListener('beforeprint', () => {
   const trEl = document.getElementById('introAyahTr');
   const srcEl = document.getElementById('introAyahSrc');
   if (!arEl || !trEl || !srcEl) return;
+  const hadithEl = document.getElementById('introHadith');
+  const hadithSrcEl = document.getElementById('introHadithSrc');
+  // Пул аятов дня: 30 цитат, ротация по локальной дате (без повторов внутри месяца)
   const INTRO_AYAHS = [
     {
       ar: 'إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا',
@@ -7596,12 +7599,302 @@ window.addEventListener('beforeprint', () => {
       tt: 'Мине искә алыгыз, Мин дә сезне искә алырмын; Миңа шөкер итегез.',
       en: 'So remember Me; I will remember you. And be grateful to Me and do not deny Me.',
       src: { ru: 'Аль-Бакара · 2:152', tt: 'Аль-Бакара · 2:152', en: 'Al-Baqarah · 2:152' }
+    },
+    {
+      ar: 'وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',
+      ru: 'Ищите помощи в терпении и молитве. Воистину, Аллах — с терпеливыми.',
+      tt: 'Сабыр һәм намаз аша ярдәм эзләгез. Дөресендә, Аллаһ сабырлар белән.',
+      en: 'Seek help through patience and prayer. Indeed, Allah is with the patient.',
+      src: { ru: 'Аль-Бакара · 2:45', tt: 'Аль-Бакара · 2:45', en: 'Al-Baqarah · 2:45' }
+    },
+    {
+      ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
+      ru: 'Разве не в поминании Аллаха находят успокоение сердца?',
+      tt: 'Аллаһны искә алуда күңелләр тынычлык таба бит.',
+      en: 'Verily, in the remembrance of Allah do hearts find rest.',
+      src: { ru: 'Ар-Рад · 13:28', tt: 'Әр-Рәгъд · 13:28', en: 'Ar-Rad · 13:28' }
+    },
+    {
+      ar: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+      ru: 'Воистину, с трудностью — лёгкость.',
+      tt: 'Дөресендә, авырлык белән бергә җиңеллек тә бар.',
+      en: 'Indeed, with hardship comes ease.',
+      src: { ru: 'Аш-Шарх · 94:6', tt: 'Әш-Шәрх · 94:6', en: 'Ash-Sharh · 94:6' }
+    },
+    {
+      ar: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',
+      ru: 'Аллах не возлагает на душу больше, чем она может вынести.',
+      tt: 'Аллаһ җанга көченнән артык йөк салмый.',
+      en: 'Allah does not burden a soul beyond that it can bear.',
+      src: { ru: 'Аль-Бакара · 2:286', tt: 'Аль-Бакара · 2:286', en: 'Al-Baqarah · 2:286' }
+    },
+    {
+      ar: 'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ',
+      ru: 'Если вы будете благодарны, Я приумножу вам.',
+      tt: 'Сез шөкер итсәгез, мин сезгә арттырырмын.',
+      en: 'If you are grateful, I will surely increase you in favor.',
+      src: { ru: 'Ибрахим · 14:7', tt: 'Ибраһим · 14:7', en: 'Ibrahim · 14:7' }
+    },
+    {
+      ar: 'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',
+      ru: 'Кто уповает на Аллаха — тому Он достаточен.',
+      tt: 'Аллаһка тәвәккәл иткәнгә Ул җитәрлек.',
+      en: 'Whoever relies upon Allah — then He is sufficient for him.',
+      src: { ru: 'Ат-Талак · 65:3', tt: 'Әт-Талак · 65:3', en: 'At-Talaq · 65:3' }
+    },
+    {
+      ar: 'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا',
+      ru: 'Кто боится Аллаха, тому Он сделает выход.',
+      tt: 'Аллаһтан курыкканга Ул чыгу юлы ясар.',
+      en: 'Whoever is mindful of Allah — He will make for him a way out.',
+      src: { ru: 'Ат-Талак · 65:2', tt: 'Әт-Талак · 65:2', en: 'At-Talaq · 65:2' }
+    },
+    {
+      ar: 'وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ',
+      ru: 'Ваш Господь сказал: «Взывайте ко Мне — Я отвечу вам».',
+      tt: 'Раббыгыз әйтте: «Миңа дога кылыгыз — мин сезгә җавап бирермен».',
+      en: 'Your Lord says: Call upon Me; I will respond to you.',
+      src: { ru: 'Гафир · 40:60', tt: 'Гафир · 40:60', en: 'Ghafir · 40:60' }
+    },
+    {
+      ar: 'فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ',
+      ru: 'Я близко и отвечаю на мольбу взывающего, когда он взывает ко Мне.',
+      tt: 'Мин якынмын һәм Миңа дога кылганның догасын кабул итәм.',
+      en: 'I am near; I respond to the call of the caller when he calls upon Me.',
+      src: { ru: 'Аль-Бакара · 2:186', tt: 'Аль-Бакара · 2:186', en: 'Al-Baqarah · 2:186' }
+    },
+    {
+      ar: 'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ',
+      ru: 'Не слабейте и не печальтесь: вы будете на высоте, если вы верующие.',
+      tt: 'Хәлсезләнмәгез һәм кайгырмагыз: сез өстен булачаксыз, әгәр сез мөэмин булсагыз.',
+      en: 'Do not weaken or grieve; you will be superior if you are believers.',
+      src: { ru: 'Аль Имран · 3:139', tt: 'Әли Гыймран · 3:139', en: 'Ali Imran · 3:139' }
+    },
+    {
+      ar: 'إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ وَلَذِكْرُ اللَّهِ أَكْبَرُ',
+      ru: 'Молитва удерживает от мерзости и предосудительного. А поминание Аллаха — больше.',
+      tt: 'Намаз оятсызлыктан һәм начар эштән тыя. Аллаһны искә алу исә бөегрәк.',
+      en: 'Prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater.',
+      src: { ru: 'Аль-Анкабут · 29:45', tt: 'Әл-Гәнкәбут · 29:45', en: 'Al-Ankabut · 29:45' }
+    },
+    {
+      ar: 'وَأَقِمِ الصَّلَاةَ طَرَفَيِ النَّهَارِ وَزُلَفًا مِّنَ اللَّيْلِ إِنَّ الْحَسَنَاتِ يُذْهِبْنَ السَّيِّئَاتِ',
+      ru: 'Совершай молитву в начале и конце дня и в первые часы ночи. Воистину, добрые дела удаляют злые.',
+      tt: 'Көннең ике башында һәм төннең беренче сәгатьләрендә намаз кыл. Дөресендә, изге эшләр яман эшләрне бетерә.',
+      en: 'Establish prayer at the two ends of the day and at the approach of the night. Indeed, good deeds do away with misdeeds.',
+      src: { ru: 'Худ · 11:114', tt: 'Һуд · 11:114', en: 'Hud · 11:114' }
+    },
+    {
+      ar: 'أَقِمِ الصَّلَاةَ لِدُلُوكِ الشَّمْسِ إِلَىٰ غَسَقِ اللَّيْلِ',
+      ru: 'Совершай молитву от склонения солнца к наступлению ночи.',
+      tt: 'Кояш авышканнан төн куерганчы намаз кыл.',
+      en: 'Establish prayer at the declination of the sun until the darkness of the night.',
+      src: { ru: 'Аль-Исра · 17:78', tt: 'Әл-Исра · 17:78', en: 'Al-Isra · 17:78' }
+    },
+    {
+      ar: 'فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ',
+      ru: 'Слава Аллаху, когда вы вступаете в вечер и когда наступает утро.',
+      tt: 'Кич кергәндә һәм иртән торганда Аллаһка дан.',
+      en: 'So exalted is Allah when you reach the evening and when you reach the morning.',
+      src: { ru: 'Ар-Рум · 30:17', tt: 'Әр-Рум · 30:17', en: 'Ar-Rum · 30:17' }
+    },
+    {
+      ar: 'فَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا',
+      ru: 'Восхваляй Господа твоего до восхода солнца и до его заката.',
+      tt: 'Кояш чыкканчы һәм батканчы Раббыңны макта.',
+      en: 'Glorify the praises of your Lord before the rising of the sun and before its setting.',
+      src: { ru: 'Та Ха · 20:130', tt: 'Та Ха · 20:130', en: 'Ta-Ha · 20:130' }
+    },
+    {
+      ar: 'يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِيَ لِلصَّلَاةِ مِن يَوْمِ الْجُمُعَةِ فَاسْعَوْا إِلَىٰ ذِكْرِ اللَّهِ',
+      ru: 'О те, которые уверовали! Когда возглашают молитву в пятницу, устремляйтесь к поминанию Аллаха.',
+      tt: 'Ий мөэминнәр! Җомга көнне намазга чакырганда Аллаһны искә алуга ашыгыгыз.',
+      en: 'O you who have believed, when the adhan is called for prayer on Friday, hasten to the remembrance of Allah.',
+      src: { ru: 'Аль-Джума · 62:9', tt: 'Әл-Җөмга · 62:9', en: 'Al-Jumuah · 62:9' }
+    },
+    {
+      ar: 'اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ',
+      ru: 'Аллах — Свет небес и земли.',
+      tt: 'Аллаһ — күкләрнең һәм җирнең Нуры.',
+      en: 'Allah is the Light of the heavens and the earth.',
+      src: { ru: 'Ан-Нур · 24:35', tt: 'Ән-Нур · 24:35', en: 'An-Nur · 24:35' }
+    },
+    {
+      ar: 'مَنْ عَمِلَ صَالِحًا مِّن ذَكَرٍ أَوْ أُنثَىٰ وَهُوَ مُؤْمِنٌ فَلَنُحْيِيَنَّهُ حَيَاةً طَيِّبَةً',
+      ru: 'Кто совершал праведные дела — мужчина или женщина — будучи верующим, Мы даруем ему благую жизнь.',
+      tt: 'Мөэмин булган хәлдә изге эшләр кылган ир-атка да, хатын-кызга да Без яхшы тормыш бүләк итәрбез.',
+      en: 'Whoever does righteousness, whether male or female, while he is a believer — We will surely give him a good life.',
+      src: { ru: 'Ан-Нахль · 16:97', tt: 'Ән-Нәхел · 16:97', en: 'An-Nahl · 16:97' }
+    },
+    {
+      ar: 'وَجَعَلَنِي مُبَارَكًا أَيْنَمَا كُنتُ وَأَوْصَانِي بِالصَّلَاةِ وَالزَّكَاةِ مَا دُمْتُ حَيًّا',
+      ru: 'Он сделал меня благословенным, где бы я ни был, и заповедал мне молитву и закят, пока я жив.',
+      tt: 'Ул мине кайда гына булсам да мөбәрәк итте һәм исән чагымда намаз һәм зәкят кылырга васыять итте.',
+      en: 'He has made me blessed wherever I am and has enjoined upon me prayer and zakah as long as I remain alive.',
+      src: { ru: 'Марьям · 19:31', tt: 'Мәрйәм · 19:31', en: 'Maryam · 19:31' }
+    },
+    {
+      ar: 'وَمَا مِن دَابَّةٍ فِي الْأَرْضِ إِلَّا عَلَى اللَّهِ رِزْقُهَا',
+      ru: 'Нет на земле ни одного существа, которого Аллах не обеспечивал бы пропитанием.',
+      tt: 'Җирдә Аллаһ ризыгын үз өстенә алмаган бер җан иясе дә юк.',
+      en: 'There is no creature on earth but that upon Allah is its provision.',
+      src: { ru: 'Худ · 11:6', tt: 'Һуд · 11:6', en: 'Hud · 11:6' }
+    },
+    {
+      ar: 'فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِن رِّزْقِهِ',
+      ru: 'Ходите по её просторам и питайтесь от Его удела.',
+      tt: 'Аның киңлекләрендә йөрегез һәм ризыгыннан ашагыз.',
+      en: 'Walk upon its shoulders and eat of His provision.',
+      src: { ru: 'Аль-Мульк · 67:15', tt: 'Әл-Мөлк · 67:15', en: 'Al-Mulk · 67:15' }
+    },
+    {
+      ar: 'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ',
+      ru: 'Господь твой даст тебе, и ты будешь доволен.',
+      tt: 'Раббың сиңа бирәчәк һәм син канәгать булырсың.',
+      en: 'And your Lord is going to give you, and you will be satisfied.',
+      src: { ru: 'Ад-Духа · 93:5', tt: 'Әд-Духа · 93:5', en: 'Ad-Duha · 93:5' }
+    },
+    {
+      ar: 'وَاذْكُر رَّبَّكَ فِي نَفْسِكَ تَضَرُّعًا وَخِيفَةً',
+      ru: 'Поминай Господа своего в душе смиренно и со страхом.',
+      tt: 'Раббыңны күңелеңдә түбәнчелек һәм курку белән искә ал.',
+      en: 'Remember your Lord within yourself in humility and fear.',
+      src: { ru: 'Аль-Араф · 7:205', tt: 'Әл-Әъраф · 7:205', en: 'Al-Araf · 7:205' }
+    },
+    {
+      ar: 'قُلْ يَا عِبَادِيَ الَّذِينَ أَسْرَفُوا عَلَىٰ أَنفُسِهِمْ لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ',
+      ru: 'Скажи: «О рабы Мои, которые излишествовали во вред себе! Не отчаивайтесь в милости Аллаха».',
+      tt: 'Әйт: «Ий үз-үзләренә зыян салган колларым! Аллаһның рәхмәтеннән өмет өзмәгез».',
+      en: 'Say: O My servants who have transgressed against themselves, do not despair of the mercy of Allah.',
+      src: { ru: 'Аз-Зумар · 39:53', tt: 'Әз-Зөмәр · 39:53', en: 'Az-Zumar · 39:53' }
+    },
+    {
+      ar: 'وَاذْكُرُوا اللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ',
+      ru: 'Поминайте Аллаха много, чтобы преуспеть.',
+      tt: 'Аллаһны күп искә алыгыз — бәлки уңарсыз.',
+      en: 'And remember Allah much that you may be successful.',
+      src: { ru: 'Аль-Анфаль · 8:46', tt: 'Әл-Әнфал · 8:46', en: 'Al-Anfal · 8:46' }
+    },
+    {
+      ar: 'إِن يَنصُرْكُمُ اللَّهُ فَلَا غَالِبَ لَكُمْ',
+      ru: 'Если Аллах поможет вам, никто не одолеет вас.',
+      tt: 'Аллаһ ярдәм итсә, сезне беркем җиңә алмас.',
+      en: 'If Allah should aid you, no one can overcome you.',
+      src: { ru: 'Аль Имран · 3:160', tt: 'Әли Гыймран · 3:160', en: 'Ali Imran · 3:160' }
+    },
+    {
+      ar: 'وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ إِنَّهُ لَا يَيْأَسُ مِن رَّوْحِ اللَّهِ إِلَّا الْقَوْمُ الْكَافِرُونَ',
+      ru: 'Не теряйте надежды на милость Аллаха: не теряют её лишь люди неверующие.',
+      tt: 'Аллаһның рәхмәтеннән өмет өзмәгез: аны фәкать кәфер кавем генә өзә.',
+      en: 'Do not despair of relief from Allah. Indeed, no one despairs of relief from Allah except the disbelieving people.',
+      src: { ru: 'Юсуф · 12:87', tt: 'Йосыф · 12:87', en: 'Yusuf · 12:87' }
+    }
+  ];
+  // Пул хадисов дня: 15 хадисов, ротация со сдвигом относительно аятов
+  const INTRO_HADITHS = [
+    {
+      ru: 'Самое любимое дело для Аллаха — молитва, совершённая в своё время.',
+      tt: 'Аллаһка иң сөекле эш — вакытында кылынган намаз.',
+      en: 'The most beloved deed to Allah is prayer offered at its time.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 527 · Муслим 85', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 527 · Мөслим 85', en: 'The Prophet ﷺ · Bukhari 527 · Muslim 85' }
+    },
+    {
+      ru: 'Пример пяти молитв — как река у дверей дома: человек купается в ней пять раз в день.',
+      tt: 'Биш намаз мисалы — йорт ишеге төбендәге елга кебек: кеше көненә биш тапкыр шунда коена.',
+      en: 'The example of the five prayers is like a river at the door of your house; a man bathes in it five times a day.',
+      src: { ru: 'Пророк ﷺ · Муслим 668', tt: 'Пәйгамбәр ﷺ · Мөслим 668', en: 'The Prophet ﷺ · Muslim 668' }
+    },
+    {
+      ru: 'Чистота — половина веры, а молитва — свет.',
+      tt: 'Чисталык — иманның яртысы, ә намаз — нур.',
+      en: 'Purity is half of faith, and prayer is a light.',
+      src: { ru: 'Пророк ﷺ · Муслим 223', tt: 'Пәйгамбәр ﷺ · Мөслим 223', en: 'The Prophet ﷺ · Muslim 223' }
+    },
+    {
+      ru: 'Кто верует в Аллаха и Последний день, пусть говорит благое или молчит.',
+      tt: 'Аллаһка һәм Ахирәт көненә ышанган кеше яхшы сүз әйтсен яисә дәшми торсын.',
+      en: 'Whoever believes in Allah and the Last Day should speak good or remain silent.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 6018 · Муслим 47', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 6018 · Мөслим 47', en: 'The Prophet ﷺ · Bukhari 6018 · Muslim 47' }
+    },
+    {
+      ru: 'Не уверует никто из вас, пока не пожелает брату тому же, чего желает себе.',
+      tt: 'Беркемегез дә үзе өчен теләгәнен туганы өчен дә теләмәгәнче мөэмин булмас.',
+      en: 'None of you truly believes until he loves for his brother what he loves for himself.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 13 · Муслим 45', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 13 · Мөслим 45', en: 'The Prophet ﷺ · Bukhari 13 · Muslim 45' }
+    },
+    {
+      ru: 'Молитва в коллективе лучше одиночной в двадцать семь раз.',
+      tt: 'Җәмәгать белән кылынган намаз ялгыз кылынганнан егерме җиде тапкыр артык.',
+      en: 'Prayer in congregation is twenty-seven times better than praying alone.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 645 · Муслим 650', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 645 · Мөслим 650', en: 'The Prophet ﷺ · Bukhari 645 · Muslim 650' }
+    },
+    {
+      ru: 'Кто построит мечеть ради Аллаха, тому Аллах построит дом в Раю.',
+      tt: 'Аллаһ ризалыгы өчен мәчет төзегән кешегә Аллаһ җәннәттә йорт төзер.',
+      en: 'Whoever builds a mosque for Allah, Allah will build for him a house in Paradise.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 450 · Муслим 533', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 450 · Мөслим 533', en: 'The Prophet ﷺ · Bukhari 450 · Muslim 533' }
+    },
+    {
+      ru: 'Лучший из вас — тот, кто изучает Коран и обучает ему.',
+      tt: 'Сезнең иң хәерлесегез — Коръәнне өйрәнеп, аны өйрәткән кеше.',
+      en: 'The best of you are those who learn the Quran and teach it.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 5027', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 5027', en: 'The Prophet ﷺ · Bukhari 5027' }
+    },
+    {
+      ru: 'Дела — по намерениям: каждому человеку — то, что он намеревался.',
+      tt: 'Эшләр ниятләргә карап: һәр кешегә — ниятләгәне.',
+      en: 'Actions are but by intentions, and every man shall have only that which he intended.',
+      src: { ru: 'Пророк ﷺ · аль-Бухари 1 · Муслим 1907', tt: 'Пәйгамбәр ﷺ · Әл-Бохари 1 · Мөслим 1907', en: 'The Prophet ﷺ · Bukhari 1 · Muslim 1907' }
+    },
+    {
+      ru: 'Милосердные будут помилованы Милостивым. Милуйте тех, кто на земле, — и вас помилует Тот, Кто над небесами.',
+      tt: 'Мәрхәмәтлеләрне Мәрхәмәтле мәрхәмәт итәр. Җирдәгеләргә мәрхәмәт күрсәтегез — сезне күкләр Хуҗасы мәрхәмәт итәр.',
+      en: 'The merciful are shown mercy by the Most Merciful. Be merciful to those on earth, and the One above the heavens will be merciful to you.',
+      src: { ru: 'Пророк ﷺ · Абу Дауд 4941 · ат-Тирмизи 1924', tt: 'Пәйгамбәр ﷺ · Әбу Дауд 4941 · Әт-Тирмизи 1924', en: 'The Prophet ﷺ · Abu Dawud 4941 · At-Tirmidhi 1924' }
+    },
+    {
+      ru: 'Два слова легки на языке, но тяжелы на Весах: «Слава Аллаху и хвала Ему, слава Аллаху Великому».',
+      tt: 'Ике сүз телгә җиңел, ә мизанга авыр: «Аллаһка дан һәм мактау, бөек Аллаһка дан».',
+      en: 'Two words are light on the tongue but heavy on the Scale: Glory and praise be to Allah, Glory be to Allah the Magnificent.',
+      src: { ru: 'Пророк ﷺ · Муслим 2694', tt: 'Пәйгамбәр ﷺ · Мөслим 2694', en: 'The Prophet ﷺ · Muslim 2694' }
+    },
+    {
+      ru: 'Когда человек умирает, его дела завершаются, кроме трёх: милостыни, знания, которым пользуются, и праведного ребёнка, который молится за него.',
+      tt: 'Кеше үлгәч, аның эшләре өзелә, өч нәрсәдән башка: садака, файдаланыла торган гыйлем һәм ата-анасы өчен дога кыла торган хәерле бала.',
+      en: 'When a person dies, his deeds come to an end except for three: ongoing charity, knowledge benefited from, and a righteous child who prays for him.',
+      src: { ru: 'Пророк ﷺ · Муслим 1631', tt: 'Пәйгамбәр ﷺ · Мөслим 1631', en: 'The Prophet ﷺ · Muslim 1631' }
+    },
+    {
+      ru: 'Лучший день, в который восходит солнце, — пятница.',
+      tt: 'Кояш чыккан көннәрнең иң хәерлесе — җомга.',
+      en: 'The best day on which the sun rises is Friday.',
+      src: { ru: 'Пророк ﷺ · Муслим 854', tt: 'Пәйгамбәр ﷺ · Мөслим 854', en: 'The Prophet ﷺ · Muslim 854' }
+    },
+    {
+      ru: 'Ближе всего раб к его Господу, когда он совершает земной поклон, — так совершайте же побольше мольб в земном поклоне.',
+      tt: 'Колның Раббына иң якын вакыты — сәҗдәдә булган чагы; шуңа сәҗдәдә доганы күбрәк кылыгыз.',
+      en: 'The closest a servant is to his Lord is when he is prostrating, so make many supplications in prostration.',
+      src: { ru: 'Пророк ﷺ · Муслим 482', tt: 'Пәйгамбәр ﷺ · Мөслим 482', en: 'The Prophet ﷺ · Muslim 482' }
+    },
+    {
+      ru: 'Мольба мусульманина за своего брата в его отсутствие будет услышана: ангел рядом и говорит: «Амин. И тебе — то же».',
+      tt: 'Мөселманның туганы өчен читтә кылган догасы кабул була: янәшәсендә фәрештә «амин, сиңа да шуны» ди.',
+      en: 'The supplication of a Muslim for his brother in his absence is answered: at his head is an angel who says: Ameen, and for you the same.',
+      src: { ru: 'Пророк ﷺ · Муслим 2732', tt: 'Пәйгамбәр ﷺ · Мөслим 2732', en: 'The Prophet ﷺ · Muslim 2732' }
     }
   ];
   const lang = (typeof currentLang !== 'undefined' && currentLang) || 'ru';
   const pick = (o) => o[lang] || o.ru;
-  const ayah = INTRO_AYAHS[Math.floor(Date.now() / 86400000) % INTRO_AYAHS.length];
+  // Ротация по локальной календарной дате (а не по границе суток UTC)
+  const now = new Date();
+  const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const ayah = INTRO_AYAHS[dayIndex % INTRO_AYAHS.length];
   arEl.textContent = ayah.ar;
   trEl.textContent = pick(ayah);
   srcEl.textContent = pick(ayah.src);
+  if (hadithEl && hadithSrcEl) {
+    const hadith = INTRO_HADITHS[(dayIndex + 11) % INTRO_HADITHS.length];
+    hadithEl.textContent = pick(hadith);
+    hadithSrcEl.textContent = pick(hadith.src);
+  }
 })();
