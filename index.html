@@ -60,14 +60,14 @@
   }
   header {
     text-align: center;
-    padding: 20px 16px 10px;
-    background: radial-gradient(circle at top, rgba(212,175,55,0.12) 0%, transparent 70%);
+    padding: 12px 14px 8px;
+    background: radial-gradient(circle at top, rgba(212,175,55,0.1) 0%, transparent 70%);
   }
   header h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: .5px;
+    letter-spacing: .3px;
   }
   header h1 span { color: var(--gold); }
   #dates {
@@ -204,7 +204,8 @@
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 16px 12px;
+    padding: 14px 10px;
+    min-height: 92px;
     text-align: center;
     cursor: pointer;
     transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
@@ -746,63 +747,186 @@
     box-shadow: 0 0 5px rgba(212, 175, 55, 0.6);
   }
 
-  /* Чтение Корана */
-  .quran-ayah-item {
-    background: #093327;
-    border: 1px solid #175845;
-    border-radius: 12px;
-    padding: 12px 14px;
-    transition: all .2s ease;
+  /* Чтение Корана (Sanctuary + Progressive Disclosure) */
+  .quran-surah-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
   }
-  .quran-ayah-item.active-ayah {
-    background: rgba(212, 175, 55, 0.12);
+  .quran-surah-trigger {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    text-align: left;
+    padding: 4px 6px;
+    min-height: 40px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .quran-surah-trigger:hover { background: rgba(255,255,255,0.04); }
+  .quran-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(9, 51, 39, 0.75);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+    gap: 4px;
+  }
+  .quran-icon-btn:hover, .quran-icon-btn.active {
     border-color: var(--gold);
-    box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+    background: rgba(212, 175, 55, 0.16);
+    color: var(--gold-light);
+  }
+  .quran-ayah-item {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 14px 8px;
+    transition: background .2s ease, box-shadow .2s ease;
+  }
+  .quran-ayah-item:last-child { border-bottom: none; }
+  .quran-ayah-item.active-ayah {
+    background: rgba(212, 175, 55, 0.11);
+    box-shadow: inset 3px 0 0 var(--gold);
   }
   .quran-ayah-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .quran-ayah-num {
     font-size: 11px;
     font-weight: 700;
     color: var(--gold);
-    background: rgba(212, 175, 55, 0.12);
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    padding: 2px 8px;
-    border-radius: 12px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    padding: 2px 9px;
+    border-radius: 99px;
   }
   .quran-ayah-ar {
     font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
-    font-size: 24px;
-    line-height: 2.1;
+    font-size: 25px;
+    line-height: 2.15;
     direction: rtl;
     text-align: right;
     color: #fff;
-    margin: 8px 0;
+    margin: 6px 0 10px;
   }
   .quran-ayah-tr {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--gold-light);
+    opacity: 0.9;
     font-style: italic;
     line-height: 1.5;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .quran-ayah-trans {
     font-size: 14px;
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--text);
+    opacity: 0.92;
   }
   .quran-ayah-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    margin-top: 8px;
-    padding-top: 6px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    gap: 4px;
   }
+  .quran-act-ico {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+  }
+  .quran-act-ico:hover {
+    color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.1);
+    border-color: rgba(212, 175, 55, 0.28);
+  }
+  /* Выдвижная аудио-студия Quranify (Bottom Sheet) */
+  .quran-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 12, 9, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .quran-sheet-backdrop.open { display: flex; animation: fadeIn .18s ease; }
+  .quran-sheet {
+    width: min(560px, 100vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(165deg, #0c3d30, #052019);
+    border-top: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 22px 22px 0 0;
+    padding: 14px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.55);
+  }
+  .quran-sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.22);
+    margin: 0 auto 12px;
+  }
+  body.quran-zen header,
+  body.quran-zen nav.tabs,
+  body.quran-zen #taskbar,
+  body.quran-zen .subpage-nav,
+  body.quran-zen .quran-subtabs,
+  body.quran-zen .quran-surah-bar {
+    display: none !important;
+  }
+  body.quran-zen { padding-top: 8px; }
+  .quran-zen-exit {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 980;
+    background: rgba(6, 40, 31, 0.9);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.quran-zen .quran-zen-exit { display: inline-flex; align-items: center; gap: 4px; }
   .quran-subtabs {
     display: flex;
     gap: 6px;
@@ -940,27 +1064,38 @@
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 12px;
-    width: min(520px, calc(100vw - 24px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(560px, calc(100vw - 20px));
     background: rgba(7, 42, 33, 0.96);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--gold);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 175, 55, 0.65);
     border-radius: 14px;
-    padding: 8px 12px;
+    padding: 10px 12px 9px;
     display: none;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     z-index: 950;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+  }
+  .quran-mini-prog {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    transition: width .2s linear;
   }
   /* Истории пророков */
   .prophet-card {
     background: #093327;
     border: 1px solid #175845;
-    border-radius: 13px;
-    padding: 13px 14px;
-    margin-bottom: 10px;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
     cursor: pointer;
     transition: all .16s ease;
   }
@@ -1648,13 +1783,12 @@ setTimeout(function () {
     </div>
   </div>
 
-  <div class="card" id="cardPrayerStats">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <b style="font-size:15px;">📊 <span data-i18n="prayersToday">Молитвы сегодня</span></b>
-      <span id="streakBadge" style="background:rgba(212,175,55,0.2); color:var(--gold); border:1px solid rgba(212,175,55,0.4); padding:2px 8px; border-radius:12px; font-size:12px; font-weight:700;">🔥 Серия: 0 дн.</span>
+  <div class="card" id="cardPrayerStats" style="padding:12px 14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <b style="font-size:14.5px;">📊 <span data-i18n="prayersToday">Молитвы сегодня</span></b>
+      <span id="streakBadge" style="background:rgba(212,175,55,0.16); color:var(--gold); border:1px solid rgba(212,175,55,0.35); padding:2px 8px; border-radius:12px; font-size:11.5px; font-weight:700;">🔥 0 дн.</span>
     </div>
-    <div class="sub" style="margin:4px 0 10px;" data-i18n="statsHint">Отмечайте выполненные молитвы. Прогресс сохраняется в памяти.</div>
-    <div style="background:#082f25; border-radius:10px; height:8px; overflow:hidden; margin-bottom:12px;">
+    <div style="background:#082f25; border-radius:10px; height:6px; overflow:hidden; margin-bottom:10px;">
       <div id="prayerProgressBar" style="background:var(--accent); height:100%; width:0%; transition:width .3s ease;"></div>
     </div>
     <div id="prayerCheckGrid" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;">
@@ -1664,29 +1798,12 @@ setTimeout(function () {
       <button type="button" class="prayer-check-btn" id="chk_Maghrib" onclick="togglePrayerCheck('Maghrib')" aria-label="Магриб">Магриб<br><span id="chkIcon_Maghrib">○</span></button>
       <button type="button" class="prayer-check-btn" id="chk_Isha" onclick="togglePrayerCheck('Isha')" aria-label="Иша">Иша<br><span id="chkIcon_Isha">○</span></button>
     </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-      <span id="prayerProgressText" class="sub" style="font-size:12px;">Выполнено: 0 из 5</span>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <span id="prayerProgressText" class="sub" style="font-size:12px;">0 / 5</span>
       <div style="display:flex; align-items:center; gap:6px;">
         <span class="sub" style="font-size:11px;" data-i18n="weekLabel">Неделя:</span>
         <div id="weekStreakDots" style="display:flex; gap:4px;"></div>
       </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <b>🔔 <span data-i18n="notifTitle">Уведомления о намазе</span></b>
-    <div class="sub" style="margin: 6px 0 10px;" data-i18n="notifDesc">
-      • За 10 минут — напоминание совершить омовение (вуду).<br>
-      • В начале намаза — сигнал о наступлении времени молитвы.
-    </div>
-    <button class="btn btn-gold" id="btnNotif" data-i18n="btnNotifOn">🔔 Включить уведомления</button>
-    <div class="row2">
-      <button class="btn btn-ghost" id="btnTest10" data-i18n="btnTest10">Тест: за 10 мин</button>
-      <button class="btn btn-ghost" id="btnTest0" data-i18n="btnTest0">Тест: начало (00:00)</button>
-    </div>
-    <div id="notifStatus" class="sub" style="margin-top:6px;" data-i18n="notifStatus">Статус: проверяется...</div>
-    <div id="panelRow" style="display:none; margin-top:10px;">
-      <button class="btn btn-ghost" id="btnPanel">📌 …</button>
     </div>
   </div>
 
@@ -1710,7 +1827,7 @@ setTimeout(function () {
     </div>
   </div>
 
-  <div class="install-tip" data-i18n="installPwaTip">
+  <div id="installPwaBanner" class="install-tip" data-i18n="installPwaTip">
     📲 <b>Установка как мобильное приложение (PWA):</b><br>
     • <b>Android Chrome:</b> меню ⋮ → «Установить приложение» / «Добавить на главный экран»<br>
     • <b>iPhone Safari:</b> кнопка «Поделиться» ⬆ → «На экран „Домой“»<br>
@@ -1913,8 +2030,24 @@ setTimeout(function () {
 
     <button class="btn btn-gold" id="btnSave">💾 <span data-i18n="saveSettings">Сохранить и обновить расписание</span></button>
     <div class="sub" style="margin-top:8px;" data-i18n="settingsNote">
-      Координаты сохраняются локально в памяти браузера. Расчёт времени выполняется через надёжный Aladhan API.
+      Координаты сохраняются локально в памяти браузера.
     </div>
+  </div>
+
+  <div class="card">
+    <b>🔔 <span data-i18n="notifTitle">Уведомления и плашка</span></b>
+    <div id="notifStatus" class="sub" style="margin:6px 0 8px;" data-i18n="notifStatus">Статус: проверяется...</div>
+    <button class="btn btn-gold" id="btnNotif" data-i18n="btnNotifOn">🔔 Включить уведомления</button>
+    <div id="panelRow" style="display:none; margin-top:8px;">
+      <button class="btn btn-ghost" id="btnPanel">📌 …</button>
+    </div>
+    <details style="margin-top:10px;">
+      <summary class="sub" style="cursor:pointer; user-select:none;">🧪 Тестирование сигналов</summary>
+      <div class="row2" style="margin-top:6px;">
+        <button class="btn btn-ghost" id="btnTest10" style="font-size:12.5px; padding:9px;" data-i18n="btnTest10">Тест: за 10 мин</button>
+        <button class="btn btn-ghost" id="btnTest0" style="font-size:12.5px; padding:9px;" data-i18n="btnTest0">Тест: начало (00:00)</button>
+      </div>
+    </details>
   </div>
 </section>
 <!-- ХИДЖРИ-КАЛЕНДАРЬ -->
@@ -1993,122 +2126,52 @@ setTimeout(function () {
       <div class="more-card" onclick="openPage('p-settings')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')openPage('p-settings')">
         <div class="more-icon">⚙️</div>
         <div class="more-title" data-i18n="tabSettings">Настройки</div>
-        <div class="more-desc" data-i18n="descSettings">Город, мазхаб, метод расчёта, тема и язык</div>
+        <div class="more-desc" data-i18n="descSettings">Город, звук, тема и язык</div>
       </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:12px;">
-    <b>📥 <span data-i18n="dataExportTitle">Данные и расписание</span></b>
-    <div class="sub" style="margin:6px 0 12px;" data-i18n="dataExportSub">Выгрузка расписания молитв на текущий месяц</div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-gold" onclick="exportMonthlyCsv()" style="flex:1;" data-i18n="btnExportCsv">📥 Скачать CSV</button>
-      <button class="btn btn-ghost" onclick="printSchedule()" style="flex:1;" data-i18n="btnPrintBtn">🖨 Печать</button>
     </div>
   </div>
 </section>
 
-<!-- ЧТЕНИЕ И ПРОСЛУШИВАНИЕ КОРАНА (QURANIFY-GRADE) -->
+<!-- ЧТЕНИЕ И ПРОСЛУШИВАНИЕ КОРАНА (QURANIFY + SANCTUARY UI) -->
 <section id="p-quran" class="page">
+  <button type="button" class="quran-zen-exit" onclick="toggleQuranZen(false)">✕ <span data-i18n="quranExitZen">Выйти из Дзен</span></button>
+
   <div class="subpage-nav">
-    <button class="btn btn-ghost" onclick="openPage('p-more')" style="padding:4px 12px; font-size:13px; font-weight:600;">
+    <button class="btn btn-ghost" onclick="openPage('p-more')" style="padding:5px 12px; font-size:13px; font-weight:600; width:auto; margin:0;">
       ← <span data-i18n="backToMore">Все разделы</span>
     </button>
     <div id="quranSleepBadge" class="badge" style="display:none; background:rgba(212,175,55,0.16); color:var(--gold); border:1px solid var(--gold);">🌙 00:00</div>
   </div>
 
-  <!-- Внутренние вкладки раздела Коран -->
+  <!-- Компактные вкладки раздела Коран -->
   <div class="quran-subtabs" role="tablist">
-    <button type="button" class="quran-subtab active" id="qTabBtn_read" onclick="switchQuranTab('read')" data-i18n="quranTabRead">📖 Чтение</button>
+    <button type="button" class="quran-subtab active" id="qTabBtn_read" onclick="switchQuranTab('read')" data-i18n="quranTabRead">📖 Читать</button>
     <button type="button" class="quran-subtab" id="qTabBtn_playlists" onclick="switchQuranTab('playlists')" data-i18n="quranTabPlaylists">🎧 Фокус</button>
     <button type="button" class="quran-subtab" id="qTabBtn_reciters" onclick="switchQuranTab('reciters')" data-i18n="quranTabReciters">🎙️ Чтецы</button>
     <button type="button" class="quran-subtab" id="qTabBtn_offline" onclick="switchQuranTab('offline')" data-i18n="quranTabOffline">📥 Офлайн</button>
   </div>
 
-  <!-- СТУДИЙНЫЙ ПЛЕЕР (ВСЕГДА ДОСТУПЕН В РАЗДЕЛЕ КОРАНА) -->
-  <div class="quran-player-studio" id="quranPlayerStudio">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-      <div style="min-width:0; flex:1;">
-        <div style="font-size:11px; color:var(--gold); text-transform:uppercase; letter-spacing:0.06em;" id="quranPlayerReciterName">Мишари Рашид Аль-Афаси</div>
-        <div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="quranPlayerTrackTitle">1. Аль-Фатиха • Готов к чтению</div>
-      </div>
-      <div style="display:flex; gap:4px; flex-shrink:0;">
-        <button type="button" class="quran-pill active" id="btnAudioModeSurah" onclick="setQuranAudioMode('surah')" data-i18n="quranModeSurah">Сура</button>
-        <button type="button" class="quran-pill" id="btnAudioModeAyah" onclick="setQuranAudioMode('ayah')" data-i18n="quranModeAyah">По аятам</button>
-      </div>
-    </div>
-
-    <!-- Полоса перемотки -->
-    <div class="quran-seek-row">
-      <span class="quran-time-label" id="quranTimeCur">00:00</span>
-      <input type="range" id="quranSeekBar" min="0" max="100" value="0" oninput="seekQuranAudio(this.value)">
-      <span class="quran-time-label" id="quranTimeDur" style="text-align:right;">00:00</span>
-    </div>
-
-    <!-- Кнопки управления -->
-    <div class="quran-controls-row" style="margin-top:6px;">
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="quran-pill" onclick="prevQuranTrack()" title="Предыдущий">⏮</button>
-        <button type="button" class="btn btn-gold" id="btnQuranPlayAll" style="padding:7px 14px; font-size:13px;" onclick="toggleSurahPlayback()">
-          ▶ <span id="lblQuranPlayAll" data-i18n="quranPlayAll">Слушать суру</span>
-        </button>
-        <button type="button" class="quran-pill" onclick="nextQuranTrack()" title="Следующий">⏭</button>
-        <button type="button" class="quran-pill" onclick="stopQuranAudio()" title="Стоп">⏹</button>
-      </div>
-      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-        <button type="button" class="quran-pill" id="btnQuranSpeed" onclick="cycleQuranSpeed()" title="Скорость">1.0×</button>
-        <button type="button" class="quran-pill" id="btnQuranRepeat" onclick="cycleQuranRepeat()" title="Повтор / Хифз">🔁 Выкл</button>
-        <button type="button" class="quran-pill" id="btnQuranSleep" onclick="cycleQuranSleep()" title="Таймер сна">🌙 Сон</button>
-      </div>
-    </div>
-
-    <!-- Атмосферный фон (Ambient) как в Quranify -->
-    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding-top:8px; border-top:1px dashed rgba(255,255,255,0.12);">
-      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-        <span style="font-size:11.5px; color:var(--muted);" data-i18n="quranAmbientLbl">🌿 Фон:</span>
-        <button type="button" class="quran-pill active" id="ambBtn_off" onclick="setAmbientSound('off')" data-i18n="quranAmbOff">Выкл</button>
-        <button type="button" class="quran-pill" id="ambBtn_rain" onclick="setAmbientSound('rain')" data-i18n="quranAmbRain">🌧 Дождь</button>
-        <button type="button" class="quran-pill" id="ambBtn_wind" onclick="setAmbientSound('wind')" data-i18n="quranAmbWind">🌬 Ветер</button>
-        <button type="button" class="quran-pill" id="ambBtn_night" onclick="setAmbientSound('night')" data-i18n="quranAmbNight">✨ Ночь</button>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px; min-width:105px;">
-        <span style="font-size:11px; color:var(--muted);">🔊</span>
-        <input type="range" id="ambientVolSlider" min="5" max="100" value="35" oninput="setAmbientVolume(this.value)" style="width:82px; margin:0; padding:0; accent-color:var(--gold);">
-      </div>
-    </div>
-  </div>
-
   <!-- ПОДКЛАДКА 1: ЧТЕНИЕ -->
   <div id="qPanel_read">
-    <!-- Закладки: продолжить чтение + список -->
-    <div class="card" id="quranResumeCard" style="display:none; margin-bottom:12px; background:linear-gradient(135deg, rgba(212,175,55,0.12), rgba(6,40,31,0.6)); border:1px solid var(--gold);">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <div>
-          <div class="label" style="color:var(--gold);" data-i18n="quranResumeTitle">🔖 Закладка</div>
-          <div id="quranResumeText" style="font-size:14px; font-weight:600; margin-top:2px;">—</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="toggleBookmarksDrawer()" id="btnToggleBookmarks">📑 <span id="quranBmCount">0</span></button>
-          <button type="button" class="btn btn-gold" id="btnQuranResume" style="padding:6px 14px; font-size:12px;" onclick="resumeQuranBookmark()" data-i18n="quranBtnResume">Читать ➔</button>
-        </div>
+    <!-- Компактный бар выбора суры (каталог спрятан до клика!) -->
+    <div class="quran-surah-bar">
+      <button type="button" class="quran-surah-trigger" onclick="toggleQuranPickerDrawer()" aria-expanded="false" id="btnToggleQuranPicker">
+        <span style="font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="quranBarTitle">1. Аль-Фатиха ▾</span>
+        <span class="badge" id="quranModeBadge" style="background:rgba(34,197,94,0.14); color:#4ade80; border:1px solid rgba(34,197,94,0.4); margin-left:4px; font-size:10px;">Офлайн</span>
+      </button>
+      <div style="display:flex; gap:6px; flex-shrink:0;">
+        <button type="button" class="quran-icon-btn" onclick="openQuranStudio()" title="Аудио-студия и фон">🎧</button>
+        <button type="button" class="quran-icon-btn" id="btnQuranZen" onclick="toggleQuranZen()" title="Режим Дзен (без отвлечений)">🧘</button>
       </div>
-      <div id="quranBookmarksList" style="display:none; margin-top:10px; padding-top:8px; border-top:1px dashed rgba(212,175,55,0.28); max-height:180px; overflow-y:auto;"></div>
     </div>
 
-    <!-- Каталог и выбор суры -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <b style="font-size:16px;">📖 <span data-i18n="quranTitle">Священный Коран</span></b>
-        <span class="badge" id="quranModeBadge" style="background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid #22c55e;">Офлайн / Сеть</span>
-      </div>
-
-      <!-- Поиск суры и фильтр -->
-      <div style="display:flex; gap:6px; margin:10px 0 8px;">
+    <!-- Выдвижной каталог сур (скрыт по умолчанию) -->
+    <div class="card" id="quranPickerDrawer" style="display:none; margin-top:0; margin-bottom:12px;">
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
         <input type="text" id="quranSearch" placeholder="Поиск суры (номер или название)…" data-i18n-placeholder="quranSearchPlaceholder" oninput="filterQuranSurahs(this.value)" style="margin:0; flex:1;">
-        <select id="quranJuzSelect" onchange="jumpToQuranJuz(parseInt(this.value,10))" style="width:auto; min-width:96px; margin:0; font-size:12px; font-weight:600;"></select>
+        <select id="quranJuzSelect" onchange="jumpToQuranJuz(parseInt(this.value,10));toggleQuranPickerDrawer(false)" style="width:auto; min-width:92px; margin:0; font-size:12px; font-weight:600;"></select>
       </div>
 
-      <!-- Фильтры сур -->
       <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
         <button type="button" class="quran-pill active" id="qSurahFilter_all" onclick="setQuranSurahFilter('all')" data-i18n="quranFilterAll">Все (114)</button>
         <button type="button" class="quran-pill" id="qSurahFilter_meccan" onclick="setQuranSurahFilter('meccan')" data-i18n="quranFilterMeccan">Мекканские</button>
@@ -2117,33 +2180,86 @@ setTimeout(function () {
         <button type="button" class="quran-pill" id="qSurahFilter_offline" onclick="setQuranSurahFilter('offline')" data-i18n="quranFilterOff">📥 Офлайн</button>
       </div>
 
-      <!-- Выпадающий список сур -->
-      <select id="quranSurahSelect" onchange="openQuranSurah(parseInt(this.value, 10))" style="margin-bottom:8px; font-weight:600;"></select>
+      <select id="quranSurahSelect" onchange="openQuranSurah(parseInt(this.value, 10));toggleQuranPickerDrawer(false)" style="margin-bottom:8px; font-weight:600;"></select>
 
-      <!-- Быстрые чипы частых сур -->
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
-        <button type="button" class="city-chip" onclick="openQuranSurah(1)">1. Аль-Фатиха</button>
-        <button type="button" class="city-chip" onclick="openQuranSurah(18)">18. Аль-Кахф</button>
-        <button type="button" class="city-chip" onclick="openQuranSurah(36)">36. Йа Син</button>
-        <button type="button" class="city-chip" onclick="openQuranSurah(55)">55. Ар-Рахман</button>
-        <button type="button" class="city-chip" onclick="openQuranSurah(67)">67. Аль-Мульк</button>
-        <button type="button" class="city-chip" onclick="openQuranSurah(112)">112. Аль-Ихлас</button>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" class="city-chip" onclick="openQuranSurah(1);toggleQuranPickerDrawer(false)">1. Аль-Фатиха</button>
+        <button type="button" class="city-chip" onclick="openQuranSurah(18);toggleQuranPickerDrawer(false)">18. Аль-Кахф</button>
+        <button type="button" class="city-chip" onclick="openQuranSurah(36);toggleQuranPickerDrawer(false)">36. Йа Син</button>
+        <button type="button" class="city-chip" onclick="openQuranSurah(55);toggleQuranPickerDrawer(false)">55. Ар-Рахман</button>
+        <button type="button" class="city-chip" onclick="openQuranSurah(67);toggleQuranPickerDrawer(false)">67. Аль-Мульк</button>
+        <button type="button" class="city-chip" onclick="openQuranSurah(112);toggleQuranPickerDrawer(false)">112. Аль-Ихлас</button>
       </div>
     </div>
 
-    <!-- Ридер суры -->
-    <div class="card" id="quranReaderCard" style="margin-top:12px;">
-      <!-- Заголовок активной суры -->
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-        <button type="button" class="quran-pill" onclick="openQuranSurah(currentQuranSurah > 1 ? currentQuranSurah - 1 : 114)">← <span data-i18n="quranPrevSurah">Пред.</span></button>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="quran-pill" id="btnQuranFavSurah" onclick="toggleFavoriteSurah(currentQuranSurah)" title="В избранное">☆</button>
-          <button type="button" class="quran-pill" id="btnDownloadCurrentSurah" onclick="downloadCurrentSurahOffline()" data-i18n="quranBtnSaveOff">📥 Офлайн</button>
+    <!-- Компактная строка закладки -->
+    <div id="quranResumeCard" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:12px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="min-width:0; flex:1; cursor:pointer;" onclick="resumeQuranBookmark()">
+          <span style="font-size:11px; color:var(--gold); font-weight:700;" data-i18n="quranResumeTitle">🔖 Закладка:</span>
+          <span id="quranResumeText" style="font-size:12.5px; font-weight:600; margin-left:4px;">—</span>
         </div>
-        <button type="button" class="quran-pill" onclick="openQuranSurah(currentQuranSurah < 114 ? currentQuranSurah + 1 : 1)"><span data-i18n="quranNextSurah">След.</span> →</button>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button type="button" class="quran-pill" style="padding:3px 8px; font-size:11px;" onclick="toggleBookmarksDrawer()" id="btnToggleBookmarks">📑 <span id="quranBmCount">0</span></button>
+          <button type="button" class="btn btn-gold" id="btnQuranResume" style="padding:4px 10px; font-size:11.5px; width:auto; margin:0;" onclick="resumeQuranBookmark()" data-i18n="quranBtnResume">Читать ➔</button>
+        </div>
+      </div>
+      <div id="quranBookmarksList" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(212,175,55,0.28); max-height:160px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Чистый ридер суры -->
+    <div class="card" id="quranReaderCard" style="margin-top:0;">
+      <div style="text-align:center; padding:4px 0 10px;">
+        <div id="quranSurahAr" style="font-size:28px; color:var(--gold); font-family:'Amiri', serif; line-height:1.3;">—</div>
+        <div id="quranSurahTitle" style="font-size:16px; font-weight:700; margin-top:2px;">—</div>
+        <div id="quranSurahMeta" class="sub" style="font-size:12px; margin-top:2px;">—</div>
       </div>
 
-      <div id="quranSurahDlWrap" style="display:none; margin:6px 0 8px;">
+      <!-- Мини-панель действий суры -->
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:8px 0; border-top:1px solid rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+          <button type="button" class="btn btn-gold" id="btnQuranPlayAll" style="padding:7px 14px; font-size:12.5px; width:auto; margin:0;" onclick="toggleSurahPlayback()">
+            ▶ <span id="lblQuranPlayAll" data-i18n="quranPlayAll">Слушать</span>
+          </button>
+          <button type="button" class="quran-pill" id="quranQuickReciterChip" onclick="switchQuranTab('reciters')" style="font-size:11.5px; max-width:140px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="Сменить чтеца">🎙️ Аль-Афаси</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" class="quran-icon-btn" id="btnDownloadCurrentSurah" onclick="downloadCurrentSurahOffline()" title="Скачать суру офлайн">📥</button>
+          <button type="button" class="quran-icon-btn" id="btnQuranFavSurah" onclick="toggleFavoriteSurah(currentQuranSurah)" title="В избранное">☆</button>
+          <button type="button" class="quran-icon-btn" id="btnToggleViewPanel" onclick="toggleQuranViewPanel()" title="Вид и Хифз">⚙</button>
+        </div>
+      </div>
+
+      <!-- Скрытые настройки текста и Хифз (открываются по ⚙) -->
+      <div id="quranViewPanel" style="display:none; padding:10px; margin-top:8px; border-radius:10px; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="sub" style="font-size:12px;" data-i18n="quranFont">Шрифт:</span>
+            <button type="button" class="quran-pill" onclick="changeQuranFontSize(-2)">A−</button>
+            <button type="button" class="quran-pill" onclick="changeQuranFontSize(2)">A+</button>
+          </div>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="quran-pill active" id="btnAudioModeSurah" onclick="setQuranAudioMode('surah')" data-i18n="quranModeSurah">Сура</button>
+            <button type="button" class="quran-pill" id="btnAudioModeAyah" onclick="setQuranAudioMode('ayah')" data-i18n="quranModeAyah">По аятам</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:12.5px;">
+          <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+            <input type="checkbox" id="chkQuranTranslit" checked onchange="toggleQuranTranslit(this.checked)" style="width:auto; margin:0;">
+            <span data-i18n="quranTranslitToggle">Транскрипция</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+            <input type="checkbox" id="chkQuranTranslation" checked onchange="toggleQuranTranslation(this.checked)" style="width:auto; margin:0;">
+            <span data-i18n="quranTransToggle">Перевод</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+            <input type="checkbox" id="chkQuranHifz" onchange="toggleQuranHifz(this.checked)" style="width:auto; margin:0;">
+            <span data-i18n="quranHifzToggle">🧠 Хифз</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="quranSurahDlWrap" style="display:none; margin:8px 0;">
         <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--gold-light);">
           <span id="quranSurahDlLabel">Скачивание суры…</span>
           <span id="quranSurahDlPct">0%</span>
@@ -2151,48 +2267,18 @@ setTimeout(function () {
         <div class="quran-progress-bar"><div class="quran-progress-fill" id="quranSurahDlBar"></div></div>
       </div>
 
-      <div style="text-align:center; padding:8px 0 12px; border-bottom:1px solid rgba(212,175,55,0.2);">
-        <div id="quranSurahAr" style="font-size:28px; color:var(--gold); font-family:'Amiri', serif;">—</div>
-        <div id="quranSurahTitle" style="font-size:16px; font-weight:700; margin-top:4px;">—</div>
-        <div id="quranSurahMeta" class="sub" style="font-size:12px; margin-top:2px;">—</div>
-      </div>
-
-      <!-- Панель настроек текста -->
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span class="sub" style="font-size:12px;" data-i18n="quranFont">Шрифт:</span>
-          <button type="button" class="btn btn-ghost" onclick="changeQuranFontSize(-2)" style="padding:4px 8px; font-size:12px; font-weight:bold;">A−</button>
-          <button type="button" class="btn btn-ghost" onclick="changeQuranFontSize(2)" style="padding:4px 8px; font-size:12px; font-weight:bold;">A+</button>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12.5px;">
-          <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="chkQuranTranslit" checked onchange="toggleQuranTranslit(this.checked)">
-            <span data-i18n="quranTranslitToggle">Транскрипция</span>
-          </label>
-          <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="chkQuranTranslation" checked onchange="toggleQuranTranslation(this.checked)">
-            <span data-i18n="quranTransToggle">Перевод</span>
-          </label>
-          <label style="display:flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-            <input type="checkbox" id="chkQuranHifz" onchange="toggleQuranHifz(this.checked)">
-            <span data-i18n="quranHifzToggle">🧠 Хифз</span>
-          </label>
-        </div>
-      </div>
-
       <!-- Бисмиллях -->
-      <div id="quranBismillah" style="text-align:center; font-size:24px; color:var(--gold); padding:14px 0 10px; font-family:'Amiri', serif;">
+      <div id="quranBismillah" style="text-align:center; font-size:24px; color:var(--gold); padding:16px 0 8px; font-family:'Amiri', serif;">
         بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
       </div>
 
-      <!-- Список аятов -->
-      <div id="quranAyahsList" style="margin-top:10px; display:flex; flex-direction:column; gap:12px;"></div>
+      <!-- Список аятов (воздушный) -->
+      <div id="quranAyahsList" style="margin-top:4px; display:flex; flex-direction:column; gap:2px;"></div>
 
       <!-- Нижняя навигация -->
-      <div style="display:flex; justify-content:space-between; margin-top:14px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">
-        <button type="button" class="btn btn-ghost" style="font-size:12.5px;" onclick="openQuranSurah(currentQuranSurah > 1 ? currentQuranSurah - 1 : 114)">← <span data-i18n="quranPrevSurah">Пред.</span></button>
-        <button type="button" class="btn btn-ghost" style="font-size:12.5px;" onclick="openQuranSurah(currentQuranSurah < 114 ? currentQuranSurah + 1 : 1)"><span data-i18n="quranNextSurah">След.</span> →</button>
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" class="btn btn-ghost" style="font-size:12.5px; padding:10px; margin:0;" onclick="openQuranSurah(currentQuranSurah > 1 ? currentQuranSurah - 1 : 114)">← <span data-i18n="quranPrevSurah">Пред.</span></button>
+        <button type="button" class="btn btn-ghost" style="font-size:12.5px; padding:10px; margin:0;" onclick="openQuranSurah(currentQuranSurah < 114 ? currentQuranSurah + 1 : 1)"><span data-i18n="quranNextSurah">След.</span> →</button>
       </div>
     </div>
   </div>
@@ -2201,7 +2287,7 @@ setTimeout(function () {
   <div id="qPanel_playlists" style="display:none;">
     <div class="card">
       <b style="font-size:15.5px;">🎧 <span data-i18n="quranPlaylistsTitle">Подборки для прослушивания и фокуса</span></b>
-      <div class="sub" style="margin:4px 0 12px;" data-i18n="quranPlaylistsSub">Непрерывные тематические потоки сур для учёбы, дороги, умиротворения и сна</div>
+      <div class="sub" style="margin:4px 0 12px;" data-i18n="quranPlaylistsSub">Тематические потоки для учёбы, дороги, умиротворения и сна</div>
       <div id="quranPlaylistsGrid" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
     <div class="card" style="margin-top:12px;">
@@ -2215,14 +2301,14 @@ setTimeout(function () {
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <b style="font-size:15.5px;">🎙️ <span data-i18n="quranRecitersTitle">Библиотека чтецов</span></b>
-        <span class="badge" id="recitersCountBadge" style="background:rgba(212,175,55,0.14); color:var(--gold);">12</span>
+        <span class="badge" id="recitersCountBadge" style="background:rgba(212,175,55,0.14); color:var(--gold);">15</span>
       </div>
-      <div class="sub" style="margin:4px 0 10px;" data-i18n="quranRecitersSub">Выберите чтеца для онлайн-потока и офлайн-загрузок</div>
+      <div class="sub" style="margin:4px 0 10px;" data-i18n="quranRecitersSub">15 чтецов работают в РФ без VPN (прямой CDN)</div>
 
       <input type="text" id="reciterSearchInput" placeholder="Поиск чтеца по имени…" data-i18n-placeholder="quranReciterSearchPh" oninput="renderRecitersList()" style="margin-bottom:10px;">
 
-      <button type="button" class="btn btn-gold" id="btnLoadAllReciters" onclick="loadMp3QuranCatalog()" style="width:100%; margin-bottom:12px; font-size:13px;">
-        🌐 <span data-i18n="quranLoadAllReciters">Загрузить каталог 240+ чтецов мира (MP3Quran)</span>
+      <button type="button" class="btn btn-ghost" id="btnLoadAllReciters" onclick="loadMp3QuranCatalog()" style="width:100%; margin-bottom:12px; font-size:12.5px; padding:10px;">
+        🌐 <span data-i18n="quranLoadAllReciters">Загрузить доп. каталог MP3Quran (240+)</span>
       </button>
 
       <div id="quranRecitersList" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -2538,13 +2624,64 @@ setTimeout(function () {
 
 <!-- ПЛАВАЮЩИЙ МИНИ-ПЛЕЕР КОРАНА -->
 <div id="quranMiniBar" role="region" aria-label="Аудиоплеер Корана">
-  <div style="min-width:0; flex:1; cursor:pointer;" onclick="openPage('p-quran')">
-    <div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="quranMiniTitle">📖 Коран</div>
+  <div class="quran-mini-prog" id="quranMiniProg"></div>
+  <div style="min-width:0; flex:1; cursor:pointer;" onclick="openQuranStudio()">
+    <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="quranMiniTitle">📖 Коран</div>
     <div style="font-size:11px; color:var(--gold-light); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="quranMiniSub">Чтение…</div>
   </div>
   <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-    <button type="button" class="quran-pill" id="quranMiniPlayBtn" onclick="toggleSurahPlayback()" style="padding:5px 10px;">⏸</button>
-    <button type="button" class="quran-pill" onclick="stopQuranAudio()" style="padding:5px 9px;">⏹</button>
+    <button type="button" class="quran-icon-btn" id="quranMiniPlayBtn" onclick="toggleSurahPlayback()" style="min-width:36px; min-height:36px;" title="Пауза / Старт">⏸</button>
+    <button type="button" class="quran-icon-btn" onclick="openQuranStudio()" style="min-width:36px; min-height:36px;" title="Студия и фон">🎚</button>
+    <button type="button" class="quran-icon-btn" onclick="stopQuranAudio()" style="min-width:36px; min-height:36px;" title="Стоп">✕</button>
+  </div>
+</div>
+
+<!-- ВЫДВИЖНАЯ АУДИО-СТУДИЯ QURANIFY (BOTTOM SHEET) -->
+<div class="quran-sheet-backdrop" id="quranStudioSheet" onclick="if(event.target===this)closeQuranStudio()">
+  <div class="quran-sheet" role="dialog" aria-modal="true" aria-label="Аудио-студия Корана">
+    <div class="quran-sheet-handle"></div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
+      <div style="min-width:0; flex:1;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:11.5px; color:var(--gold); font-weight:700;" id="quranPlayerReciterName">Мишари Рашид Аль-Афаси</span>
+          <button type="button" class="quran-pill" style="padding:2px 7px; font-size:10.5px;" onclick="closeQuranStudio();openPage('p-quran');switchQuranTab('reciters')" data-i18n="quranChangeReciter">Сменить</button>
+        </div>
+        <div style="font-size:16px; font-weight:800; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="quranPlayerTrackTitle">1. Аль-Фатиха</div>
+      </div>
+      <button type="button" class="quran-icon-btn" onclick="closeQuranStudio()" aria-label="Закрыть">✕</button>
+    </div>
+
+    <div class="quran-seek-row" style="margin:12px 0;">
+      <span class="quran-time-label" id="quranTimeCur">00:00</span>
+      <input type="range" id="quranSeekBar" min="0" max="100" value="0" oninput="seekQuranAudio(this.value)">
+      <span class="quran-time-label" id="quranTimeDur" style="text-align:right;">00:00</span>
+    </div>
+
+    <div style="display:flex; justify-content:center; align-items:center; gap:12px; margin:12px 0;">
+      <button type="button" class="quran-icon-btn" onclick="prevQuranTrack()" title="Предыдущий">⏮</button>
+      <button type="button" class="btn btn-gold" id="btnQuranPlayStudio" style="padding:10px 24px; font-size:14px; border-radius:99px; width:auto; margin:0;" onclick="toggleSurahPlayback()">▶ <span id="lblQuranPlayStudio">Слушать</span></button>
+      <button type="button" class="quran-icon-btn" onclick="nextQuranTrack()" title="Следующий">⏭</button>
+      <button type="button" class="quran-icon-btn" onclick="stopQuranAudio()" title="Стоп">⏹</button>
+    </div>
+
+    <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+      <button type="button" class="quran-pill" id="btnQuranSpeed" onclick="cycleQuranSpeed()" title="Скорость">1.0×</button>
+      <button type="button" class="quran-pill" id="btnQuranRepeat" onclick="cycleQuranRepeat()" title="Повтор / Хифз">🔁 Выкл</button>
+      <button type="button" class="quran-pill" id="btnQuranSleep" onclick="cycleQuranSleep()" title="Таймер сна">🌙 Сон</button>
+    </div>
+
+    <div style="padding-top:12px; border-top:1px dashed rgba(255,255,255,0.14);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12.5px; font-weight:700; color:var(--gold-light);" data-i18n="quranAmbientLbl">🌿 Атмосферный фон (офлайн)</span>
+        <input type="range" id="ambientVolSlider" min="5" max="100" value="35" oninput="setAmbientVolume(this.value)" style="width:96px; margin:0; padding:0; accent-color:var(--gold);">
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
+        <button type="button" class="quran-pill active" id="ambBtn_off" onclick="setAmbientSound('off')" data-i18n="quranAmbOff">Выкл</button>
+        <button type="button" class="quran-pill" id="ambBtn_rain" onclick="setAmbientSound('rain')" data-i18n="quranAmbRain">🌧 Дождь</button>
+        <button type="button" class="quran-pill" id="ambBtn_wind" onclick="setAmbientSound('wind')" data-i18n="quranAmbWind">🌬 Ветер</button>
+        <button type="button" class="quran-pill" id="ambBtn_night" onclick="setAmbientSound('night')" data-i18n="quranAmbNight">✨ Ночь</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2561,6 +2698,9 @@ let activePageId = 'p-times';
 
 function openPage(pageId) {
   activePageId = pageId;
+  if (pageId !== 'p-quran' && document.body.classList.contains('quran-zen') && typeof toggleQuranZen === 'function') {
+    toggleQuranZen(false);
+  }
   if (pageId !== 'p-qibla') {
     if (typeof stopArCamera === 'function') stopArCamera();
     if (typeof compassPause === 'function') compassPause();
@@ -2970,7 +3110,9 @@ const I18N = {
     quranTabOffline: '📥 Офлайн',
     quranModeSurah: 'Сура',
     quranModeAyah: 'По аятам',
-    quranAmbientLbl: '🌿 Фон:',
+    quranExitZen: 'Выйти из Дзен',
+    quranChangeReciter: 'Сменить',
+    quranAmbientLbl: '🌿 Атмосферный фон (офлайн)',
     quranAmbOff: 'Выкл',
     quranAmbRain: '🌧 Дождь',
     quranAmbWind: '🌬 Ветер',
@@ -3280,7 +3422,9 @@ const I18N = {
     quranTabOffline: '📥 Офлайн',
     quranModeSurah: 'Сүрә',
     quranModeAyah: 'Аятьләп',
-    quranAmbientLbl: '🌿 Фон:',
+    quranExitZen: 'Дзеннан чыгу',
+    quranChangeReciter: 'Үзгәртү',
+    quranAmbientLbl: '🌿 Атмосфер фон (офлайн)',
     quranAmbOff: 'Сүн.',
     quranAmbRain: '🌧 Яңгыр',
     quranAmbWind: '🌬 Җил',
@@ -3590,7 +3734,9 @@ const I18N = {
     quranTabOffline: '📥 Offline',
     quranModeSurah: 'Surah',
     quranModeAyah: 'By Ayah',
-    quranAmbientLbl: '🌿 Ambient:',
+    quranExitZen: 'Exit Zen',
+    quranChangeReciter: 'Change',
+    quranAmbientLbl: '🌿 Ambient Sound (Offline)',
     quranAmbOff: 'Off',
     quranAmbRain: '🌧 Rain',
     quranAmbWind: '🌬 Wind',
@@ -7367,13 +7513,63 @@ function setAmbientSound(kind) {
   }
 }
 
+function toggleQuranPickerDrawer(force) {
+  const drawer = document.getElementById('quranPickerDrawer');
+  const btn = document.getElementById('btnToggleQuranPicker');
+  if (!drawer) return;
+  const open = (typeof force === 'boolean') ? force : (drawer.style.display === 'none' || !drawer.style.display);
+  drawer.style.display = open ? 'block' : 'none';
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function toggleQuranViewPanel(force) {
+  const panel = document.getElementById('quranViewPanel');
+  const btn = document.getElementById('btnToggleViewPanel');
+  if (!panel) return;
+  const open = (typeof force === 'boolean') ? force : (panel.style.display === 'none' || !panel.style.display);
+  panel.style.display = open ? 'block' : 'none';
+  if (btn) btn.classList.toggle('active', open);
+}
+
+function openQuranStudio() {
+  const sheet = document.getElementById('quranStudioSheet');
+  if (!sheet) return;
+  sheet.classList.add('open');
+  updatePlayerHeader();
+  updatePlayButtonUI();
+  updateQuranMiniBar();
+}
+
+function closeQuranStudio() {
+  const sheet = document.getElementById('quranStudioSheet');
+  if (sheet) sheet.classList.remove('open');
+  updateQuranMiniBar();
+}
+
+function toggleQuranZen(force) {
+  const next = (typeof force === 'boolean') ? force : !document.body.classList.contains('quran-zen');
+  document.body.classList.toggle('quran-zen', next);
+  const btn = document.getElementById('btnQuranZen');
+  if (btn) btn.classList.toggle('active', next);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const sheet = document.getElementById('quranStudioSheet');
+    if (sheet && sheet.classList.contains('open')) closeQuranStudio();
+    if (document.body.classList.contains('quran-zen')) toggleQuranZen(false);
+  }
+});
+
 function updatePlayerHeader() {
   const rec = getActiveReciter();
   const surah = QURAN_SURAHS_INDEX.find(s => s[0] === currentQuranSurah) || QURAN_SURAHS_INDEX[0];
   const sName = (currentLang === 'en') ? surah[2] : surah[1];
   const recEl = document.getElementById('quranPlayerReciterName');
   const trEl = document.getElementById('quranPlayerTrackTitle');
+  const chipEl = document.getElementById('quranQuickReciterChip');
   if (recEl) recEl.textContent = getReciterDisplayName(rec) + (rec.style ? ' • ' + rec.style : '');
+  if (chipEl) chipEl.textContent = '🎙️ ' + getReciterDisplayName(rec);
   if (trEl) {
     const suffix = activeQuranAyah ? (' • Аят ' + activeQuranAyah + '/' + surah[4]) : (' • ' + surah[4] + ' аятов');
     const plText = activePlaylist ? ' [Плейлист]' : '';
@@ -7385,7 +7581,9 @@ function updatePlayerHeader() {
 function updateQuranMiniBar() {
   const bar = document.getElementById('quranMiniBar');
   if (!bar) return;
-  const shouldShow = (isSurahPlaying || isAudioPaused) && activePageId !== 'p-quran';
+  const sheet = document.getElementById('quranStudioSheet');
+  const sheetOpen = sheet && sheet.classList.contains('open');
+  const shouldShow = (isSurahPlaying || isAudioPaused) && !sheetOpen;
   bar.style.display = shouldShow ? 'flex' : 'none';
   if (!shouldShow) return;
   const surah = QURAN_SURAHS_INDEX.find(s => s[0] === currentQuranSurah) || QURAN_SURAHS_INDEX[0];
@@ -7446,23 +7644,24 @@ function stopQuranAudio() {
   if (seek) seek.value = 0;
   const curEl = document.getElementById('quranTimeCur');
   const durEl = document.getElementById('quranTimeDur');
+  const miniProg = document.getElementById('quranMiniProg');
   if (curEl) curEl.textContent = '00:00';
   if (durEl) durEl.textContent = '00:00';
+  if (miniProg) miniProg.style.width = '0%';
   updatePlayButtonUI();
   updatePlayerHeader();
 }
 
 function updatePlayButtonUI() {
   const dict = I18N[currentLang] || I18N.ru;
+  const label = isSurahPlaying
+    ? (dict.quranPause || 'Пауза')
+    : (isAudioPaused ? (dict.quranResumePlay || 'Продолжить') : (dict.quranPlayAll || 'Слушать'));
+  const icon = isSurahPlaying ? '⏸ ' : '▶ ';
   const playBtn = document.getElementById('btnQuranPlayAll');
-  if (!playBtn) return;
-  if (isSurahPlaying) {
-    playBtn.innerHTML = '⏸ <span>' + (dict.quranPause || 'Пауза') + '</span>';
-  } else if (isAudioPaused) {
-    playBtn.innerHTML = '▶ <span>' + (dict.quranResumePlay || 'Продолжить') + '</span>';
-  } else {
-    playBtn.innerHTML = '▶ <span id="lblQuranPlayAll">' + (dict.quranPlayAll || 'Слушать суру') + '</span>';
-  }
+  if (playBtn) playBtn.innerHTML = icon + '<span>' + label + '</span>';
+  const studioBtn = document.getElementById('btnQuranPlayStudio');
+  if (studioBtn) studioBtn.innerHTML = icon + '<span id="lblQuranPlayStudio">' + label + '</span>';
 }
 
 function seekQuranAudio(pctVal) {
@@ -7539,9 +7738,14 @@ async function playFullSurahStream(surahNum, mirrorIdx = 0) {
     const curEl = document.getElementById('quranTimeCur');
     const durEl = document.getElementById('quranTimeDur');
     const seek = document.getElementById('quranSeekBar');
+    const miniProg = document.getElementById('quranMiniProg');
     if (curEl) curEl.textContent = formatSec(cur);
     if (durEl) durEl.textContent = formatSec(dur);
-    if (seek && dur > 0) seek.value = Math.round((cur / dur) * 100);
+    if (dur > 0) {
+      const pct = Math.round((cur / dur) * 100);
+      if (seek) seek.value = pct;
+      if (miniProg) miniProg.style.width = pct + '%';
+    }
   };
   quranAudio.onended = () => {
     clearQuranAudioWatchdog();
@@ -7602,9 +7806,12 @@ async function playAyahAudio(surahNum, ayahNum, gNum, mirrorIdx = 0) {
   const curEl = document.getElementById('quranTimeCur');
   const durEl = document.getElementById('quranTimeDur');
   const seek = document.getElementById('quranSeekBar');
+  const miniProg = document.getElementById('quranMiniProg');
   if (curEl) curEl.textContent = String(ayahNum);
   if (durEl) durEl.textContent = String(surah[4]);
-  if (seek) seek.value = Math.round((ayahNum / surah[4]) * 100);
+  const pct = Math.round((ayahNum / surah[4]) * 100);
+  if (seek) seek.value = pct;
+  if (miniProg) miniProg.style.width = pct + '%';
 
   clearQuranAudioWatchdog();
   if (quranAudio) {
@@ -7769,10 +7976,10 @@ function renderQuranAyahs() {
     return '<div class="quran-ayah-item' + (activeQuranAyah === a.n ? ' active-ayah' : '') + '" id="ayah-' + a.n + '">' +
       '<div class="quran-ayah-header">' +
         '<span class="quran-ayah-num">' + numLabel + '</span>' +
-        '<div class="quran-ayah-actions" style="margin:0; padding:0; border:none;">' +
-          '<button type="button" class="btn btn-ghost" style="padding:2px 8px; font-size:11px;" onclick="playAyahAudio(' + currentQuranSurah + ', ' + a.n + ', ' + a.g + ')" title="' + listenLabel + '">▶ ' + listenLabel + '</button>' +
-          '<button type="button" class="btn btn-ghost" style="padding:2px 7px; font-size:11px;" onclick="copyQuranAyah(' + a.n + ')" title="Копировать">📋</button>' +
-          '<button type="button" class="btn btn-ghost" style="padding:2px 7px; font-size:11px;" onclick="saveQuranBookmark(' + currentQuranSurah + ', ' + a.n + ')" title="Закладка">🔖</button>' +
+        '<div class="quran-ayah-actions">' +
+          '<button type="button" class="quran-act-ico" onclick="playAyahAudio(' + currentQuranSurah + ', ' + a.n + ', ' + a.g + ')" title="' + listenLabel + '" aria-label="' + listenLabel + '">▶</button>' +
+          '<button type="button" class="quran-act-ico" onclick="saveQuranBookmark(' + currentQuranSurah + ', ' + a.n + ')" title="Закладка" aria-label="Закладка">🔖</button>' +
+          '<button type="button" class="quran-act-ico" onclick="copyQuranAyah(' + a.n + ')" title="Копировать" aria-label="Копировать">📋</button>' +
         '</div>' +
       '</div>' +
       '<div class="quran-ayah-ar' + blurCls + '" style="font-size:' + quranFontSize + 'px;" onclick="if(quranHifzMode)this.classList.toggle(\'revealed\')">' + a.ar + '</div>' +
@@ -7794,7 +8001,8 @@ function updateQuranSurahActionButtons() {
     const rec = getActiveReciter();
     const hasAud = QuranOffline.hasAudio(getSurahAudioKey(rec.id, currentQuranSurah));
     const dict = I18N[currentLang] || I18N.ru;
-    dlBtn.textContent = hasAud ? (dict.quranBtnSavedOff || '✅ Офлайн') : (dict.quranBtnSaveOff || '📥 Офлайн');
+    dlBtn.textContent = hasAud ? '✅' : '📥';
+    dlBtn.title = hasAud ? (dict.quranBtnSavedOff || '✅ Офлайн') : (dict.quranBtnSaveOff || '📥 Офлайн');
     dlBtn.classList.toggle('active', hasAud);
   }
 }
@@ -7816,12 +8024,14 @@ async function openQuranSurah(surahNum, targetAyah = 1, keepAudio = false) {
 
   const arEl = document.getElementById('quranSurahAr');
   const titleEl = document.getElementById('quranSurahTitle');
+  const barTitleEl = document.getElementById('quranBarTitle');
   const metaEl = document.getElementById('quranSurahMeta');
   const badgeEl = document.getElementById('quranModeBadge');
   const bismillahEl = document.getElementById('quranBismillah');
 
   if (arEl) arEl.textContent = surahInfo[3];
   if (titleEl) titleEl.textContent = surahNum + '. ' + sName + ' (' + surahInfo[2] + ')';
+  if (barTitleEl) barTitleEl.textContent = surahNum + '. ' + sName + ' ▾';
   if (metaEl) metaEl.textContent = totalLabel + ' • ' + typeLabel;
   if (bismillahEl) bismillahEl.style.display = (surahNum === 9 || surahNum === 1) ? 'none' : 'block';
 
@@ -7897,9 +8107,11 @@ function renderQuranReader() {
 
   const arEl = document.getElementById('quranSurahAr');
   const titleEl = document.getElementById('quranSurahTitle');
+  const barTitleEl = document.getElementById('quranBarTitle');
   const metaEl = document.getElementById('quranSurahMeta');
   if (arEl) arEl.textContent = surahInfo[3];
   if (titleEl) titleEl.textContent = currentQuranSurah + '. ' + sName + ' (' + surahInfo[2] + ')';
+  if (barTitleEl) barTitleEl.textContent = currentQuranSurah + '. ' + sName + ' ▾';
   if (metaEl) metaEl.textContent = totalLabel + ' • ' + typeLabel;
 
   renderQuranAyahs();
@@ -10029,6 +10241,15 @@ function initQuranReader() {
 initQuranReader();
 isProphetsReady = true;
 renderProphetsList();
+
+(function hidePwaBannerIfInstalled() {
+  const banner = document.getElementById('installPwaBanner');
+  if (!banner) return;
+  const isNativeUa = /NamazApp/i.test(navigator.userAgent || '');
+  const isDesktop = !!(window.NamazDesktop && window.NamazDesktop.isDesktop);
+  const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (isNativeUa || isDesktop || isStandalone) banner.style.display = 'none';
+})();
 
 
 window.addEventListener('beforeprint', () => {
