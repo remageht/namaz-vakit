@@ -93,6 +93,25 @@ python -m http.server 8000
 http://localhost:8000
 ```
 
+### Разработка PWA (исходники в `src/`)
+
+`index.html` **генерируется** из исходников — вручную его не редактируем:
+
+| Исходник | Что содержит |
+|----------|--------------|
+| `src/index.template.html` | Скелет страницы и разметка, токены `__NAMAZ_CSS__` / `__NAMAZ_SPLASH_JS__` / `__NAMAZ_APP_JS__` |
+| `src/styles.css` | Все стили |
+| `src/splash.js` | JS заставки |
+| `src/app.js` | Вся логика приложения (~7 300 строк) |
+
+```bash
+node scripts/build.js          # сборка index.html + sync в desktop/app и android assets
+node scripts/build.js --watch  # пересборка при изменениях в src/
+node scripts/check-js.js       # синтаксис JS + контроль синхронизации копий
+```
+
+Сгенерированный `index.html` коммитится вместе с `src/`; CI пересобирает и падает при рассинхроне.
+
 ### Настройка координат и метода
 
 По умолчанию заданы нейтральные координаты (Мекка): lat=21.4225, lon=39.8262, метод=3, школа=1 (Ханафи). Реальное место определяется через GPS, выбор города или ручной ввод.
@@ -120,7 +139,12 @@ http://localhost:8000
 
 | Файл | Описание |
 |------|----------|
-| `index.html` | Главная страница: табы Время / Кибла / Намаз / Имена / Настройки, вся логика |
+| `index.html` | **Сгенерирован** из `src/` (`node scripts/build.js`) — вручную не редактировать |
+| `src/index.template.html` | Скелет и разметка PWA (табы Время / Кибла / Намаз / Имена / Настройки и др.) |
+| `src/styles.css` | Все стили приложения |
+| `src/app.js` | Вся логика PWA: время намаза, Кибла, Коран, 99 имён, уроки |
+| `src/splash.js` | JS заставки |
+| `scripts/build.js` | Сборка `index.html` из `src/` + синхронизация копий PWA |
 | `manifest.json` | Конфигурация PWA: name/short_name Намаз, standalone, `#06281f`, иконки 192/512 |
 | `sw.js` | Service Worker: Cache-First, кэш `namaz-v1`, `skipWaiting()`, `clients.claim()` |
 | `icon-192.png` | Иконка 192×192 px (золотой полумесяц) |
@@ -135,10 +159,12 @@ http://localhost:8000
 
 ## CI
 
-GitHub Actions (`.github/workflows/validate.yml`) при каждом push:
-- ✅ Проверяет синтаксис `NamazWidget.ps1` через PSParser
-- ✅ Проверяет `manifest.json` (name, short_name, display)
-- ✅ Проверяет наличие всех обязательных файлов
+GitHub Actions (`.github/workflows/validate.yml`) при каждом push в `index.html` / `sw.js` / `src/**` / `scripts/**` / `NamazWidget.ps1`:
+- ✅ Проверяет синтаксис `NamazWidget.ps1` через PSParser + `scripts/verify.ps1` (BOM, JSON)
+- ✅ Проверяет `manifest.json` (name, short_name, display) и обязательные файлы
+- ✅ Пересобирает PWA из `src/` и падает при рассинхроне сгенерированного `index.html`
+- ✅ Проверяет синтаксис inline-JS (`scripts/check-js.js`)
+- ✅ Прогоняет паритет офлайн-расчёта JS ↔ PowerShell (`scripts/smoke-offline.js`, 150 кейсов)
 
 ## Публикация
 

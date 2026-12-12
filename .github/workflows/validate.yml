@@ -5,11 +5,21 @@ on:
     paths:
       - '**/NamazWidget.ps1'
       - '**/manifest.json'
+      - 'index.html'
+      - 'sw.js'
+      - 'src/**'
+      - 'scripts/**'
+      - 'desktop/sync-assets.js'
       - '.github/workflows/**'
   pull_request:
     paths:
       - '**/NamazWidget.ps1'
       - '**/manifest.json'
+      - 'index.html'
+      - 'sw.js'
+      - 'src/**'
+      - 'scripts/**'
+      - 'desktop/sync-assets.js'
       - '.github/workflows/**'
 
 jobs:
@@ -50,3 +60,23 @@ jobs:
             }
           }
           Write-Output "All required files present"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build PWA from src/ and check drift
+        run: |
+          node scripts/build.js
+          if ($LASTEXITCODE -ne 0) { Write-Error "Build failed"; exit 1 }
+          git diff --exit-code -- index.html android/app/src/main/assets/namaz/index.html
+          if ($LASTEXITCODE -ne 0) { Write-Error "Generated index.html out of sync with src/ - run: node scripts/build.js and commit the result"; exit 1 }
+
+      - name: Check JS syntax and asset sync
+        run: node scripts/check-js.js
+
+      - name: Validate PowerShell widget (BOM + JSON)
+        run: ./scripts/verify.ps1
+
+      - name: Offline prayer-times parity (JS <-> PowerShell)
+        run: node scripts/smoke-offline.js
