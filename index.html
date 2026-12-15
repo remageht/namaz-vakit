@@ -68,8 +68,6 @@
   }
   body.theme-midnight .next-card { background: linear-gradient(135deg, #16205c, #1d2f7a); }
   body.theme-midnight #taskbar { background: rgba(7, 11, 29, 0.96); border-bottom-color: #26326b; }
-  body.theme-midnight nav.tabs { background: rgba(8, 12, 32, 0.94); }
-  body.theme-midnight nav.tabs button { background: rgba(20, 27, 61, 0.75); }
 
   /* Пустыня: светлая песочная тема для дневного чтения */
   body.theme-desert {
@@ -85,9 +83,7 @@
     background: linear-gradient(180deg, #faf4e6 0%, #f3ead8 40%, #eee0c3 100%);
   }
   body.theme-desert #taskbar { background: rgba(255, 251, 238, 0.96); border-bottom-color: #e0cfa3; color: var(--text); }
-  body.theme-desert nav.tabs { background: rgba(255, 251, 238, 0.94); }
-  body.theme-desert nav.tabs button { background: rgba(255, 255, 255, 0.7); }
-  body.theme-desert nav.tabs button:hover { background: #fffdf6; }
+
   body.theme-desert input, body.theme-desert select, body.theme-desert textarea { background: #fffdf6; color: var(--text); border-color: var(--border); }
   body.theme-desert .card { box-shadow: 0 2px 10px rgba(120, 95, 30, 0.10); }
   /* next-card остаётся тёмно-зелёной — текст на ней должен быть светлым */
@@ -98,6 +94,9 @@
   body.theme-desert .countdown { color: #fff; }
   body.theme-desert .intro-emblem { filter: brightness(.78) saturate(1.35); }
   body.theme-desert .lang-switch { background: rgba(255, 255, 255, 0.75); }
+  body.theme-desert nav.tabs button.active { background: color-mix(in srgb, var(--gold) 34%, transparent); color: #5f4703; }
+  body.theme-desert .prayer-row.next-hl { color: #fff8e6; }
+  body.theme-desert .prayer-row.next-hl .t { color: #fff8e6; }
 
   /* Liquid Glass (как в iOS): полупрозрачные «стеклянные» поверхности поверх живой подложки */
   body.theme-glass {
@@ -123,10 +122,10 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 32px rgba(5, 0, 30, 0.28);
   }
   body.theme-glass #taskbar { backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); background: rgba(23, 18, 54, 0.55); }
-  body.theme-glass nav.tabs { backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); background: rgba(30, 24, 70, 0.42); }
-  body.theme-glass nav.tabs button { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+
   body.theme-glass .next-card { background: linear-gradient(135deg, rgba(124, 92, 255, 0.45), rgba(28, 201, 167, 0.36)); }
   body.theme-glass .btn-ghost { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+  body.theme-glass .prayer-row { background: rgba(255, 255, 255, 0.10); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
@@ -223,54 +222,60 @@
     box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold) !important;
   }
 
-  /* Нижняя навигация: кнопки в зоне большого пальца (как в мобильных приложениях) */
+  /* Нижняя навигация: плавающая панель в зоне большого пальца (иконка + подпись) */
   nav.tabs {
     display: flex;
     flex-wrap: nowrap;
-    gap: 6px;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+    padding: 8px;
     position: fixed;
-    left: 0; right: 0; bottom: 0;
+    left: 12px; right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: 100;
-    background: rgba(4, 23, 17, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
+    border-radius: 26px;
+    background: var(--card);
+    background: color-mix(in srgb, var(--card) 84%, transparent);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     max-width: var(--wrap);
     margin: 0 auto;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
-  nav.tabs::-webkit-scrollbar { display: none; }
   nav.tabs button {
     flex: 1;
     min-width: 0;
-    min-height: 48px;
-    border: 1px solid var(--border);
-    background: rgba(9, 51, 39, 0.7);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 10px 2px;
-    font-size: 13px;
+    min-height: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 19px;
+    padding: 7px 2px 6px;
+    font-size: 11px;
     font-weight: 600;
+    letter-spacing: .02em;
     cursor: pointer;
-    transition: all .2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background .18s ease, color .18s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  nav.tabs button:hover {
-    border-color: var(--gold);
-    background: rgba(12, 65, 50, 0.85);
-  }
+  nav.tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--card-hover) 70%, transparent); }
   nav.tabs button.active {
-    background: var(--gold);
-    color: #06281f;
-    font-weight: 800;
-    border-color: var(--gold);
-    box-shadow: 0 2px 10px rgba(212,175,55,0.3);
+    background: color-mix(in srgb, var(--gold) 24%, transparent);
+    color: var(--gold-light);
+    font-weight: 700;
   }
+  nav.tabs button.active .nav-ic { transform: scale(1.1); }
+  .nav-ic { width: 22px; height: 22px; flex: none; transition: transform .18s cubic-bezier(.16,1,.3,1); }
+  .h1-emblem { width: 20px; height: 20px; vertical-align: -3px; color: var(--gold); }
 
   /* Хаб сервисов ("Ещё") */
   .more-grid {
@@ -378,10 +383,10 @@
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
+    border-radius: 20px;
+    padding: 18px 16px;
     margin: 12px 0;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.28);
   }
   .next-card {
     text-align: center;
@@ -435,12 +440,12 @@
     padding: 12px 14px;
     border-radius: 12px;
     margin: 8px 0;
-    background: #093327;
-    border: 1px solid #165341;
+    background: var(--card-hover);
+    border: 1px solid var(--border);
     transition: all .2s ease;
   }
   .prayer-row.next-hl {
-    background: linear-gradient(135deg, #d4af37, #dfbc45);
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
     color: #06281f;
     font-weight: 800;
     border-color: var(--gold);
@@ -1702,7 +1707,7 @@
 <header>
   <div style="display:flex; justify-content:space-between; align-items:center; max-width:var(--wrap); margin:0 auto 4px;">
     <div style="width:75px;"></div>
-    <h1 style="margin:0; font-size:22px;">🕌 <span data-i18n="appTitle">Намаз</span> — <span data-i18n="appSubtitle">время и Кибла</span></h1>
+    <h1 style="margin:0; font-size:22px;"><svg class="h1-emblem" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>  <span data-i18n="appTitle">Намаз</span> — <span data-i18n="appSubtitle">время и Кибла</span></h1>
     <div class="lang-switch">
       <button class="lang-btn active" id="btnLangRu" onclick="setAppLang('ru')">RU</button>
       <button class="lang-btn" id="btnLangTt" onclick="setAppLang('tt')">TT</button>
@@ -1716,11 +1721,11 @@
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Разделы приложения">
-  <button class="active" data-page="p-times" id="tabTimesBtn" role="tab" aria-selected="true">⏰ <span data-i18n="tabTimes">Время</span></button>
-  <button data-page="p-qibla" id="tabQiblaBtn" role="tab" aria-selected="false">🧭 <span data-i18n="tabQibla">Кибла</span></button>
-  <button data-page="p-learn" id="tabLearnBtn" role="tab" aria-selected="false">📖 <span data-i18n="tabLearn">Намаз</span></button>
-  <button data-page="p-calendar" id="tabCalBtn" role="tab" aria-selected="false">📅 <span data-i18n="tabCal">Календарь</span></button>
-  <button data-page="p-more" id="tabMoreBtn" role="tab" aria-selected="false">✨ <span data-i18n="tabMore">Ещё</span></button>
+<button class="active" data-page="p-times" id="tabTimesBtn" role="tab" aria-selected="true"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="tabTimes">Время</span></button>
+<button data-page="p-qibla" id="tabQiblaBtn" role="tab" aria-selected="false"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="none"/></svg><span data-i18n="tabQibla">Кибла</span></button>
+<button data-page="p-learn" id="tabLearnBtn" role="tab" aria-selected="false"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span data-i18n="tabLearn">Намаз</span></button>
+<button data-page="p-calendar" id="tabCalBtn" role="tab" aria-selected="false"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="tabCal">Календарь</span></button>
+<button data-page="p-more" id="tabMoreBtn" role="tab" aria-selected="false"><svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="tabMore">Ещё</span></button>
 </nav>
 
 <!-- Прокси-кнопки для обратной совместимости -->
