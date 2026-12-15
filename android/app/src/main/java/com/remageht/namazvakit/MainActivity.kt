@@ -535,6 +535,10 @@ class MainActivity : Activity() {
         st.setGeolocationEnabled(true)
         st.allowFileAccess = true
         st.allowContentAccess = true
+        // Pinch-zoom двумя пальцами (без экранных кнопок +/-)
+        st.setSupportZoom(true)
+        st.builtInZoomControls = true
+        st.displayZoomControls = false
         try {
             st.allowUniversalAccessFromFileURLs = true
             st.allowFileAccessFromFileURLs = true

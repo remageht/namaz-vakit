@@ -927,7 +927,7 @@ try {
   foreach ($k in $Order) { $d = To-Date $script:timings.$k; if ($d -gt $now) { $next = @{ key=$k; date=$d }; break } }
   if (-not $next) { $d = (To-Date $script:timings.Fajr).AddDays(1); $next = @{ key="Fajr"; date=$d } }
   $s = [int]($next.date - $now).TotalSeconds
-  $cd = "{0:00}:{1:00}:{2:00}" -f ($s/3600), (($s%3600)/60), ($s%60)
+  $cd = "{0:00}:{1:00}:{2:00}" -f [Math]::Floor($s/3600), [Math]::Floor(($s%3600)/60), ($s%60)
   $scr = [System.Windows.Forms.Screen]::PrimaryScreen
   $w = $scr.WorkingArea
   if (-not $script:userMoved) {
@@ -945,7 +945,7 @@ try {
   if ($tipText.Length -gt 63) { $tipText = $tipText.Substring(0, 63) }
   $ni.Text = $tipText
   $lblMain.Text = "{0} {1}" -f $Names[$next.key], $next.date.ToString("HH:mm")
-  $hh = [int]($s/3600); $mm = [int](($s%3600)/60); $ss = [int]($s%60)
+  $hh = [Math]::Floor($s/3600); $mm = [Math]::Floor(($s%3600)/60); $ss = $s%60
   if ($ShowCD) {
     if ($ShowSec) { $lblSub.Text = "{0:00}:{1:00}:{2:00}" -f $hh, $mm, $ss }
     else { $lblSub.Text = "{0:00}:{1:00}" -f $hh, $mm }

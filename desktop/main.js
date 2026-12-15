@@ -1,6 +1,6 @@
 // main.js — Electron-оболочка «Намаз» (Windows / macOS / Linux)
 // Своё окно, трей, уведомления от PWA, автозапуск, офлайн из desktop/app.
-const { app, BrowserWindow, Tray, Menu, nativeImage, session, shell, ipcMain } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, session, shell, ipcMain, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -25,10 +25,42 @@ function showWin() {
   win.focus();
 }
 
+// Состояние окна (геометрия + зум) переживает перезапуск: userData/window-state.json
+function windowStatePath() { return path.join(app.getPath('userData'), 'window-state.json'); }
+function loadWindowState() {
+  try {
+    const s = JSON.parse(fs.readFileSync(windowStatePath(), 'utf8'));
+    if (!s || !(s.width >= 400) || !(s.height >= 600)) return null;
+    // Позицию принимаем, только если окно оказалось на видимом экране (монитор могли отключить)
+    if (typeof s.x === 'number' && typeof s.y === 'number') {
+      const visible = screen.getAllDisplays().some(d => {
+        const wa = d.workArea;
+        return s.x >= wa.x - 50 && s.x < wa.x + wa.width && s.y >= wa.y && s.y < wa.y + wa.height;
+      });
+      if (!visible) { delete s.x; delete s.y; }
+    }
+    return s;
+  } catch { return null; }
+}
+let saveTimer = null;
+function saveWindowState() {
+  if (!win || win.isDestroyed()) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      const b = win.getBounds();
+      fs.writeFileSync(windowStatePath(), JSON.stringify({ ...b, isMaximized: win.isMaximized(), zoom: win.webContents.getZoomLevel() }), 'utf8');
+    } catch {}
+  }, 300);
+}
+
 function createWindow() {
+  const saved = loadWindowState();
   win = new BrowserWindow({
-    width: 480,
-    height: 780,
+    width: saved ? saved.width : 520,
+    height: saved ? saved.height : 840,
+    x: saved ? saved.x : undefined,
+    y: saved ? saved.y : undefined,
     minWidth: 400,
     minHeight: 600,
     backgroundColor: '#06281F',
@@ -45,6 +77,22 @@ function createWindow() {
 
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+
+  if (saved && saved.isMaximized) win.maximize();
+  const wc = win.webContents;
+  if (saved && typeof saved.zoom === 'number') wc.once('did-finish-load', () => wc.setZoomLevel(saved.zoom));
+  wc.on('zoom-changed', saveWindowState);
+  ['resize', 'move', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, saveWindowState));
+  // Масштаб интерфейса: Ctrl/⌘ + '+', '-', '0'
+  wc.on('before-input-event', (event, input) => {
+    const mod = process.platform === 'darwin' ? input.meta : input.control;
+    if (!mod) return;
+    const key = (input.key || '').toLowerCase();
+    const level = wc.getZoomLevel();
+    if (key === '=' || key === '+') { wc.setZoomLevel(Math.min(3, level + 0.5)); event.preventDefault(); }
+    else if (key === '-') { wc.setZoomLevel(Math.max(-2, level - 0.5)); event.preventDefault(); }
+    else if (key === '0') { wc.setZoomLevel(0); event.preventDefault(); }
+  });
 
   win.on('close', (e) => {
     if (!quitting && !SMOKE) {

@@ -10,6 +10,7 @@
     --accent: #22c55e;
     --warn: #f59e0b;
     --border: #175845;
+    --wrap: 640px; /* ширина контента; на больших окнах расширяется медиа-запросами внизу файла */
   }
 
   body.theme-green {
@@ -142,7 +143,7 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    max-width: 640px;
+    max-width: var(--wrap);
     margin: 0 auto;
     overflow-x: auto;
     scrollbar-width: none;
@@ -274,7 +275,7 @@
 
   main {
     padding: 0 12px;
-    max-width: 640px;
+    max-width: var(--wrap);
     margin: 0 auto;
   }
   section.page { display: none; }
@@ -1584,4 +1585,19 @@
   @media (prefers-reduced-motion: reduce) {
     header, nav.tabs, #p-times .next-card,
     .intro-emblem, .intro-ayah-ar, .intro-ayah-tr, .intro-ayah-src, .intro-hadith, .intro-hadith-src { animation: none !important; }
+  }
+
+  /* ===== Большие окна: контент расширяется и слегка укрупняется ===== */
+  @media (min-width: 860px) {
+    :root { --wrap: 800px; }
+    .countdown { font-size: 56px; }
+    .next-card .name { font-size: 38px; }
+  }
+  @media (min-width: 1280px) {
+    :root { --wrap: 960px; }
+    .countdown { font-size: 64px; }
+    .next-card .name { font-size: 42px; }
+  }
+  @media (min-width: 1800px) {
+    :root { --wrap: 1080px; }
   }

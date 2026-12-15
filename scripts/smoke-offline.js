@@ -110,6 +110,23 @@ const fmtOut = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'By
 check('M9 old fFmt reproduces 24:00', /OLD 24:00/.test(fmtOut), fmtOut.trim());
 check('M9 new fFmt wraps to 00:00', /NEW 00:00/.test(fmtOut), fmtOut.trim());
 
+// 4) Регрессия countdown-тултипа PS-виджета: дробное деление + формат {0:00} округляет
+//    (7.9997 -> "08", 59.98 -> "60") — час отставал до получаса. Фикс: [Math]::Floor
+//    (внимание: PS-каст [int] тоже округляет, усечение даёт только Floor — как JS Math.floor).
+const cdTest = `
+function OldCd([int]$s) { "{0:00}:{1:00}:{2:00}" -f ($s/3600), (($s%3600)/60), ($s%60) }
+function NewCd([int]$s) { "{0:00}:{1:00}:{2:00}" -f [Math]::Floor($s/3600), [Math]::Floor(($s%3600)/60), ($s%60) }
+Write-Host ("OLD " + (OldCd 28799))
+Write-Host ("NEW " + (NewCd 28799))
+Write-Host ("NEW0 " + (NewCd 0))
+`;
+const cdPath = path.join(tmp, 'cd.ps1');
+fs.writeFileSync(cdPath, cdTest);
+const cdOut = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', cdPath], { encoding: 'utf8' });
+check('CD old fmt rounds 7:59:59 up to 08:60:59 (bug repro)', /OLD 08:60:59/.test(cdOut), cdOut.trim());
+check('CD new fmt truncates 28799s to 07:59:59', /NEW 07:59:59/.test(cdOut), cdOut.trim());
+check('CD new fmt 0s to 00:00:00', /NEW0 00:00:00/.test(cdOut), cdOut.trim());
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(failures === 0 ? 'SMOKE-OK all checks passed' : `SMOKE-FAIL ${failures} check(s)`);
 process.exit(failures === 0 ? 0 : 1);
