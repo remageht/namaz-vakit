@@ -264,6 +264,11 @@
       <button class="btn btn-ghost" id="btnThemeGreen" onclick="setAppTheme('green')" style="flex:1;" data-i18n="themeGreen">Изумруд</button>
       <button class="btn btn-ghost" id="btnThemeMono" onclick="setAppTheme('mono')" style="flex:1;" data-i18n="themeMono">Монохром</button>
     </div>
+    <div style="display:flex; gap:6px; margin:0 0 14px;">
+      <button class="btn btn-ghost" id="btnThemeMidnight" onclick="setAppTheme('midnight')" style="flex:1;" data-i18n="themeMidnight">Полночь</button>
+      <button class="btn btn-ghost" id="btnThemeDesert" onclick="setAppTheme('desert')" style="flex:1;" data-i18n="themeDesert">Пустыня</button>
+      <button class="btn btn-ghost" id="btnThemeGlass" onclick="setAppTheme('glass')" style="flex:1;" data-i18n="themeGlass">Стекло</button>
+    </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <label style="margin:0;" data-i18n="lblCity">Выбор города:</label>
@@ -354,6 +359,17 @@
     <b>🔔 <span data-i18n="notifTitle">Уведомления и плашка</span></b>
     <div id="notifStatus" class="sub" style="margin:6px 0 8px;" data-i18n="notifStatus">Статус: проверяется...</div>
     <button class="btn btn-gold" id="btnNotif" data-i18n="btnNotifOn">🔔 Включить уведомления</button>
+    <div style="margin-top:12px; display:grid; gap:7px; font-size:13.5px;">
+      <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" id="chkNotif10" onchange="setNotifPref('notif10', this.checked)" style="width:auto; margin:0;"> <span data-i18n="notif10Lbl">За 10 минут — подготовка</span></label>
+      <label style="display:flex; align-items:center; gap:8px; margin:0 0 0 24px;"><input type="checkbox" id="chkNotif10Sound" onchange="setNotifPref('notif10Sound', this.checked)" style="width:auto; margin:0;"> <span data-i18n="notifSoundLbl">Со звуком</span></label>
+      <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" id="chkNotif0" onchange="setNotifPref('notif0', this.checked)" style="width:auto; margin:0;"> <span data-i18n="notif0Lbl">В начале времени намаза</span></label>
+      <label style="display:flex; align-items:center; gap:8px; margin:0 0 0 24px;"><input type="checkbox" id="chkNotif0Sound" onchange="setNotifPref('notif0Sound', this.checked)" style="width:auto; margin:0;"> <span data-i18n="notifSoundLbl">Со звуком</span></label>
+      <div class="sub" style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;"><b data-i18n="sunnahTitle">Напоминания сунны</b></div>
+      <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" id="chkSunnahFriday" onchange="setNotifPref('sunnahFriday', this.checked)" style="width:auto; margin:0;"> <span data-i18n="sunnahFridayLbl">Пятница: джума, гусь и Аль-Кахф</span></label>
+      <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" id="chkSunnahFast" onchange="setNotifPref('sunnahFast', this.checked)" style="width:auto; margin:0;"> <span data-i18n="sunnahFastLbl">Пост в понедельник и четверг</span></label>
+      <label style="display:flex; align-items:center; gap:8px; margin:0;"><input type="checkbox" id="chkSunnahWhite" onchange="setNotifPref('sunnahWhite', this.checked)" style="width:auto; margin:0;"> <span data-i18n="sunnahWhiteLbl">Белые дни поста (13–15 хиджри)</span></label>
+      <label style="display:flex; align-items:center; gap:8px; margin:0 0 0 24px;"><input type="checkbox" id="chkSunnahSound" onchange="setNotifPref('sunnahSound', this.checked)" style="width:auto; margin:0;"> <span data-i18n="sunnahSoundLbl">Со звуком</span></label>
+    </div>
     <div id="panelRow" style="display:none; margin-top:8px;">
       <button class="btn btn-ghost" id="btnPanel">📌 …</button>
     </div>

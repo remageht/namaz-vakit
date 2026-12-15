@@ -34,7 +34,84 @@
     --muted: #a1a1aa;
     --accent: #a1a1aa;
     --border: #27272a;
+    background: linear-gradient(180deg, #0c0c0e 0%, #121214 40%, #1a1a1e 100%);
   }
+  body.theme-green { background: linear-gradient(180deg, #021a13 0%, #03231a 40%, #06402e 100%); }
+
+  /* Полночь (Midnight Blue): глубокий синий + небесный акцент */
+  body.theme-midnight {
+    --bg: #0a0e23;
+    --card: #141b3d;
+    --card-hover: #1c2653;
+    --gold: #7dd3fc;
+    --gold-light: #bae6fd;
+    --text: #e6edff;
+    --muted: #93a7d4;
+    --accent: #38bdf8;
+    --border: #26326b;
+    background: linear-gradient(180deg, #070b1d 0%, #0a0e23 40%, #111838 100%);
+  }
+  body.theme-midnight .next-card { background: linear-gradient(135deg, #16205c, #1d2f7a); }
+  body.theme-midnight #taskbar { background: rgba(7, 11, 29, 0.96); border-bottom-color: #26326b; }
+  body.theme-midnight nav.tabs { background: rgba(8, 12, 32, 0.94); }
+  body.theme-midnight nav.tabs button { background: rgba(20, 27, 61, 0.75); }
+
+  /* Пустыня: светлая песочная тема для дневного чтения */
+  body.theme-desert {
+    --bg: #f3ead8;
+    --card: #fffdf6;
+    --card-hover: #fbf3df;
+    --gold: #9a7410;
+    --gold-light: #7c5c07;
+    --text: #2c2a1c;
+    --muted: #76704f;
+    --accent: #1d7a4f;
+    --border: #e0cfa3;
+    background: linear-gradient(180deg, #faf4e6 0%, #f3ead8 40%, #eee0c3 100%);
+  }
+  body.theme-desert #taskbar { background: rgba(255, 251, 238, 0.96); border-bottom-color: #e0cfa3; color: var(--text); }
+  body.theme-desert nav.tabs { background: rgba(255, 251, 238, 0.94); }
+  body.theme-desert nav.tabs button { background: rgba(255, 255, 255, 0.7); }
+  body.theme-desert nav.tabs button:hover { background: #fffdf6; }
+  body.theme-desert input, body.theme-desert select, body.theme-desert textarea { background: #fffdf6; color: var(--text); border-color: var(--border); }
+  body.theme-desert .card { box-shadow: 0 2px 10px rgba(120, 95, 30, 0.10); }
+  /* next-card остаётся тёмно-зелёной — текст на ней должен быть светлым */
+  body.theme-desert .next-card { color: #fff; }
+  body.theme-desert .next-card .name { color: #fff; }
+  body.theme-desert .next-card .label { color: #f7e8a4; }
+  body.theme-desert .next-card .time { color: #f7e8a4; }
+  body.theme-desert .countdown { color: #fff; }
+  body.theme-desert .intro-emblem { filter: brightness(.78) saturate(1.35); }
+  body.theme-desert .lang-switch { background: rgba(255, 255, 255, 0.75); }
+
+  /* Liquid Glass (как в iOS): полупрозрачные «стеклянные» поверхности поверх живой подложки */
+  body.theme-glass {
+    --bg: #171236;
+    --card: rgba(255, 255, 255, 0.13);
+    --card-hover: rgba(255, 255, 255, 0.22);
+    --gold: #f9d976;
+    --gold-light: #fff3c4;
+    --text: #ffffff;
+    --muted: rgba(255, 255, 255, 0.78);
+    --accent: #7ef0c1;
+    --border: rgba(255, 255, 255, 0.28);
+    background:
+      radial-gradient(90% 70% at 12% 0%, rgba(124, 92, 255, 0.5), transparent 60%),
+      radial-gradient(80% 65% at 88% 30%, rgba(28, 201, 167, 0.38), transparent 60%),
+      radial-gradient(100% 80% at 50% 105%, rgba(255, 90, 150, 0.28), transparent 60%),
+      linear-gradient(180deg, #241547 0%, #171236 45%, #0d1b2e 100%);
+    background-attachment: fixed;
+  }
+  body.theme-glass .card {
+    backdrop-filter: blur(20px) saturate(1.7);
+    -webkit-backdrop-filter: blur(20px) saturate(1.7);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 32px rgba(5, 0, 30, 0.28);
+  }
+  body.theme-glass #taskbar { backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); background: rgba(23, 18, 54, 0.55); }
+  body.theme-glass nav.tabs { backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7); background: rgba(30, 24, 70, 0.42); }
+  body.theme-glass nav.tabs button { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+  body.theme-glass .next-card { background: linear-gradient(135deg, rgba(124, 92, 255, 0.45), rgba(28, 201, 167, 0.36)); }
+  body.theme-glass .btn-ghost { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
@@ -42,7 +119,7 @@
     background: linear-gradient(180deg, #031510 0%, #06281f 35%, #083227 100%);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 60px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); /* место под нижнюю навигацию */
   }
   header {
     text-align: center;
@@ -131,18 +208,19 @@
     box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold) !important;
   }
 
+  /* Нижняя навигация: кнопки в зоне большого пальца (как в мобильных приложениях) */
   nav.tabs {
     display: flex;
     flex-wrap: nowrap;
     gap: 6px;
-    padding: 8px 12px;
-    position: sticky;
-    top: calc(38px + env(safe-area-inset-top, 0px));
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
     z-index: 100;
     background: rgba(4, 23, 17, 0.94);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
     max-width: var(--wrap);
     margin: 0 auto;
     overflow-x: auto;
@@ -152,12 +230,12 @@
   nav.tabs button {
     flex: 1;
     min-width: 0;
-    min-height: 42px;
+    min-height: 48px;
     border: 1px solid var(--border);
     background: rgba(9, 51, 39, 0.7);
     color: var(--text);
     border-radius: 12px;
-    padding: 8px 2px;
+    padding: 10px 2px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
