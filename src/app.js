@@ -4169,6 +4169,20 @@ function setAppTheme(theme) {
   if (theme === 'desert') document.body.classList.add('theme-desert');
   if (theme === 'glass') document.body.classList.add('theme-glass');
   store.set('app_theme', theme);
+  // Синхронизация темы в нативные оболочки (виджет, иконка трея) — сразу, без кнопки «Сохранить»
+  try {
+    if (window.NamazDesktop && window.NamazDesktop.syncConfig) {
+      window.NamazDesktop.syncConfig({
+        latitude: S.lat, longitude: S.lon,
+        method: parseInt(S.method, 10), school: parseInt(S.school, 10),
+        lang: currentLang || 'ru', place: store.get('city_name') || 'Мекка',
+        theme: theme, showCountdown: true, showSeconds: true, startup: true
+      });
+    }
+  } catch (e) {}
+  // Фавиконка PWA под тему (иконка установленного приложения — на стороне ОС, не меняется)
+  const favEl = document.querySelector('link[rel="icon"]');
+  if (favEl) favEl.setAttribute('href', theme === 'gold' ? 'icon-192.png' : `icon-${theme}.png`);
   // Цвет системной строки/статуса — под тему
   const metaColors = { gold: '#06281f', green: '#03231a', mono: '#121214', midnight: '#0a0e23', desert: '#f3ead8', glass: '#241547' };
   const metaEl = document.querySelector('meta[name="theme-color"]');

@@ -23,6 +23,7 @@
       "main.js",
       "preload.js",
       "app/**/*",
+      "tray-icons/**/*",
       "package.json"
     ],
     "directories": {

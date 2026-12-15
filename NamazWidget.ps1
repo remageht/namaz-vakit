@@ -368,6 +368,9 @@ $tMenu = $menu.Items.Add("Тема оформления")
 $tG = $tMenu.DropDownItems.Add("Золотая (Gold)"); $tG.Add_Click({ Apply-Theme "gold"; Save-Config })
 $tGr = $tMenu.DropDownItems.Add("Изумрудная (Green)"); $tGr.Add_Click({ Apply-Theme "green"; Save-Config })
 $tM = $tMenu.DropDownItems.Add("Монохром (Mono)"); $tM.Add_Click({ Apply-Theme "mono"; Save-Config })
+$tMid = $tMenu.DropDownItems.Add("Полночь (Midnight)"); $tMid.Add_Click({ Apply-Theme "midnight"; Save-Config })
+$tDes = $tMenu.DropDownItems.Add("Пустыня (Desert)"); $tDes.Add_Click({ Apply-Theme "desert"; Save-Config })
+$tGls = $tMenu.DropDownItems.Add("Стекло (Glass)"); $tGls.Add_Click({ Apply-Theme "glass"; Save-Config })
 $lMenu = $menu.Items.Add("Язык / Тел / Language")
 $lRu = $lMenu.DropDownItems.Add("Русский (RU)"); $lRu.Add_Click({ $script:Lang = "ru"; Update-Lang; Save-Config })
 $lTt = $lMenu.DropDownItems.Add("Татарча (TT)"); $lTt.Add_Click({ $script:Lang = "tt"; Update-Lang; Save-Config })
@@ -387,8 +390,8 @@ function New-AppFont($size, $bold) {
   return New-Object System.Drawing.Font("Segoe UI", $size)
 }
 $pic = New-Object System.Windows.Forms.PictureBox
-$pic.Size = New-Object System.Drawing.Size(32, 32)
-$pic.Location = New-Object System.Drawing.Point(8, 8)
+$pic.Size = New-Object System.Drawing.Size(40, 40)
+$pic.Location = New-Object System.Drawing.Point(12, 12)
 $pic.SizeMode = "StretchImage"
 try { $ip = Join-Path $ScriptDir "icon-192.png"
   if (Test-Path -LiteralPath $ip) {
@@ -399,25 +402,36 @@ try { $ip = Join-Path $ScriptDir "icon-192.png"
   }
 } catch {}
 $lblMain = New-Object System.Windows.Forms.Label
-$lblMain.Font = New-Object System.Drawing.Font("Segoe UI", 11, [System.Drawing.FontStyle]::Bold)
+$lblMain.Font = New-Object System.Drawing.Font("Segoe UI", 13, [System.Drawing.FontStyle]::Bold)
 $lblMain.ForeColor = [System.Drawing.Color]::White
 $lblMain.AutoSize = $true
-$lblMain.Location = New-Object System.Drawing.Point(48, 3)
+$lblMain.Location = New-Object System.Drawing.Point(62, 7)
 $lblSub = New-Object System.Windows.Forms.Label
-$lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 9)
+$lblSub.Font = New-Object System.Drawing.Font("Segoe UI", 10)
 $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(170,170,170)
 $lblSub.AutoSize = $true
-$lblSub.Location = New-Object System.Drawing.Point(48, 24)
+$lblSub.Location = New-Object System.Drawing.Point(62, 29)
+# Прогресс-бар до следующего намаза (доля прошедшего интервала)
+$barTrack = New-Object System.Windows.Forms.Panel
+$barTrack.Size = New-Object System.Drawing.Size(136, 5)
+$barTrack.Location = New-Object System.Drawing.Point(62, 52)
+$barTrack.BackColor = [System.Drawing.Color]::FromArgb(70, 170, 170, 170)
+$barFill = New-Object System.Windows.Forms.Panel
+$barFill.Size = New-Object System.Drawing.Size(0, 5)
+$barFill.Location = New-Object System.Drawing.Point(62, 52)
+$barFill.BackColor = [System.Drawing.Color]::FromArgb(212, 175, 55)
 $panel = New-Object System.Windows.Forms.Form
 $panel.FormBorderStyle = "None"
 $panel.TopMost = $true
 $panel.ShowInTaskbar = $false
 $panel.BackColor = [System.Drawing.Color]::FromArgb(16, 32, 26)
 $panel.Opacity = 0.94
-$panel.Size = New-Object System.Drawing.Size(160, 48)
+$panel.Size = New-Object System.Drawing.Size(210, 64)
 $panel.Controls.Add($pic)
 $panel.Controls.Add($lblMain)
 $panel.Controls.Add($lblSub)
+$panel.Controls.Add($barTrack)
+$panel.Controls.Add($barFill)
 $scr = [System.Windows.Forms.Screen]::PrimaryScreen
 $w = $scr.WorkingArea
 $wa = $w
@@ -769,29 +783,52 @@ $sched.Add_Deactivate({
 })
 
 function Set-LabelFont($label, $size, $bold) {
-  $old = $label.Font
+  # НЕ диспоузим старый шрифт: контрол мог ещё использовать его при измерении текста
+  # (GDI+ "Недопустимый параметр" при установке Text). Утечка одного Font на смену темы — норм.
   $label.Font = New-AppFont $size $bold
-  if ($old) { $old.Dispose() }
+}
+
+function Set-RoundedRegion($form, $radius) {
+  try {
+    $w = $form.Width; $h = $form.Height; $d = $radius * 2
+    if ($w -le $d -or $h -le $d) { return }
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $path.AddArc(0, 0, $d, $d, 180, 90)
+    $path.AddArc($w - $d, 0, $d, $d, 270, 90)
+    $path.AddArc($w - $d, $h - $d, $d, $d, 0, 90)
+    $path.AddArc(0, $h - $d, $d, $d, 90, 90)
+    $path.CloseFigure()
+    $form.Region = New-Object System.Drawing.Region($path)
+  } catch {}
 }
 
 function Apply-Compact {
   if ($Compact) {
-    $panel.Size = New-Object System.Drawing.Size(130, 40)
-    $pic.Size = New-Object System.Drawing.Size(24, 24)
-    $pic.Location = New-Object System.Drawing.Point(6, 8)
-    Set-LabelFont $lblMain 9 $true
-    $lblMain.Location = New-Object System.Drawing.Point(36, 1)
-    Set-LabelFont $lblSub 8 $false
-    $lblSub.Location = New-Object System.Drawing.Point(36, 19)
+    $panel.Size = New-Object System.Drawing.Size(150, 46)
+    $pic.Size = New-Object System.Drawing.Size(28, 28)
+    $pic.Location = New-Object System.Drawing.Point(8, 9)
+    Set-LabelFont $lblMain 10 $true
+    $lblMain.Location = New-Object System.Drawing.Point(44, 4)
+    Set-LabelFont $lblSub 8.5 $false
+    $lblSub.Location = New-Object System.Drawing.Point(44, 22)
+    $barTrack.Location = New-Object System.Drawing.Point(44, 38)
+    $barTrack.Size = New-Object System.Drawing.Size(98, 4)
+    $barFill.Location = New-Object System.Drawing.Point(44, 38)
+    $barFill.Size = New-Object System.Drawing.Size(0, 4)
   } else {
-    $panel.Size = New-Object System.Drawing.Size(160, 48)
-    $pic.Size = New-Object System.Drawing.Size(32, 32)
-    $pic.Location = New-Object System.Drawing.Point(8, 8)
-    Set-LabelFont $lblMain 11 $true
-    $lblMain.Location = New-Object System.Drawing.Point(48, 3)
-    Set-LabelFont $lblSub 9 $false
-    $lblSub.Location = New-Object System.Drawing.Point(48, 24)
+    $panel.Size = New-Object System.Drawing.Size(210, 64)
+    $pic.Size = New-Object System.Drawing.Size(40, 40)
+    $pic.Location = New-Object System.Drawing.Point(12, 12)
+    Set-LabelFont $lblMain 13 $true
+    $lblMain.Location = New-Object System.Drawing.Point(62, 7)
+    Set-LabelFont $lblSub 10 $false
+    $lblSub.Location = New-Object System.Drawing.Point(62, 29)
+    $barTrack.Location = New-Object System.Drawing.Point(62, 52)
+    $barTrack.Size = New-Object System.Drawing.Size(136, 5)
+    $barFill.Location = New-Object System.Drawing.Point(62, 52)
+    $barFill.Size = New-Object System.Drawing.Size(0, 5)
   }
+  Set-RoundedRegion $panel 14
 }
 
 function Apply-Theme($t) {
@@ -800,16 +837,37 @@ function Apply-Theme($t) {
     "green" {
       $script:ThemeAccent = [System.Drawing.Color]::FromArgb(34, 197, 94)
       $script:ThemeSub    = [System.Drawing.Color]::FromArgb(159, 195, 181)
+      $script:ThemePanel  = [System.Drawing.Color]::FromArgb(6, 42, 32)
     }
     "mono" {
       $script:ThemeAccent = [System.Drawing.Color]::FromArgb(235, 235, 235)
       $script:ThemeSub    = [System.Drawing.Color]::FromArgb(161, 161, 170)
+      $script:ThemePanel  = [System.Drawing.Color]::FromArgb(22, 22, 25)
+    }
+    "midnight" {
+      $script:ThemeAccent = [System.Drawing.Color]::FromArgb(125, 211, 252)
+      $script:ThemeSub    = [System.Drawing.Color]::FromArgb(147, 167, 212)
+      $script:ThemePanel  = [System.Drawing.Color]::FromArgb(13, 18, 48)
+    }
+    "desert" {
+      $script:ThemeAccent = [System.Drawing.Color]::FromArgb(122, 92, 7)
+      $script:ThemeSub    = [System.Drawing.Color]::FromArgb(110, 102, 70)
+      $script:ThemePanel  = [System.Drawing.Color]::FromArgb(243, 234, 216)
+    }
+    "glass" {
+      $script:ThemeAccent = [System.Drawing.Color]::FromArgb(249, 217, 118)
+      $script:ThemeSub    = [System.Drawing.Color]::FromArgb(232, 224, 255)
+      $script:ThemePanel  = [System.Drawing.Color]::FromArgb(32, 24, 70)
     }
     default {
       $script:ThemeAccent = [System.Drawing.Color]::FromArgb(212, 175, 55)
       $script:ThemeSub    = [System.Drawing.Color]::FromArgb(247, 232, 164)
+      $script:ThemePanel  = [System.Drawing.Color]::FromArgb(16, 32, 26)
     }
   }
+  if ($panel) { $panel.BackColor = $script:ThemePanel }
+  if ($barTrack) { try { $barTrack.BackColor = [System.Drawing.Color]::FromArgb(70, $script:ThemeSub) } catch {} }
+  if ($barFill) { $barFill.BackColor = $script:ThemeAccent }
   if ($shTitle) { $shTitle.ForeColor = $script:ThemeAccent }
   if ($shName)  { $shName.ForeColor = $script:ThemeAccent }
   if ($lblMain) { $lblMain.ForeColor = $script:ThemeAccent }
@@ -921,6 +979,17 @@ $timer.Interval = 250
 $timer.Add_Tick({
 try {
   Receive-TimingsFetch
+  # Живая синхронизация темы из приложения (config.json пишет главное окно при смене темы)
+  if ($script:cfgMtime) {
+    try {
+      $mt = [System.IO.File]::GetLastWriteTime($ConfigFile)
+      if ($mt -ne $script:cfgMtime) {
+        $script:cfgMtime = $mt
+        $nCfg = Get-Content -LiteralPath $ConfigFile -Raw -Encoding UTF8 -ErrorAction SilentlyContinue | ConvertFrom-Json
+        if ($nCfg -and $nCfg.theme -and ([string]$nCfg.theme) -ne $script:Theme) { Apply-Theme ([string]$nCfg.theme); Log ("Тема синхронизирована из приложения: " + $nCfg.theme) }
+      }
+    } catch {}
+  }
   $now = Get-Date
   if ((Get-Date).ToString("dd-MM-yyyy") -ne $script:day) { $script:timings = Get-Timings; $script:day = (Get-Date).ToString("dd-MM-yyyy") }
   $next = $null
@@ -928,6 +997,17 @@ try {
   if (-not $next) { $d = (To-Date $script:timings.Fajr).AddDays(1); $next = @{ key="Fajr"; date=$d } }
   $s = [int]($next.date - $now).TotalSeconds
   $cd = "{0:00}:{1:00}:{2:00}" -f [Math]::Floor($s/3600), [Math]::Floor(($s%3600)/60), ($s%60)
+  # Прогресс-бар: доля прошедшего интервала между предыдущим и следующим намазом
+  if ($barFill -and $barTrack) {
+    try {
+      $prevD = $null
+      foreach ($k in $Order) { $dd = To-Date $script:timings.$k; if ($dd -le $now) { $prevD = $dd } }
+      if (-not $prevD) { $prevD = (To-Date $script:timings.Isha).AddDays(-1) }
+      $totalSec = ($next.date - $prevD).TotalSeconds
+      $pct = if ($totalSec -gt 0) { [Math]::Max(0, [Math]::Min(1, ($now - $prevD).TotalSeconds / $totalSec)) } else { 0 }
+      $barFill.Width = [int]($barTrack.Width * $pct)
+    } catch {}
+  }
   $scr = [System.Windows.Forms.Screen]::PrimaryScreen
   $w = $scr.WorkingArea
   if (-not $script:userMoved) {
@@ -968,6 +1048,7 @@ try {
 } catch { Log ("TICK-ERR: " + $_.Exception.Message) }
 })
 $script:day = (Get-Date).ToString("dd-MM-yyyy")
+try { $script:cfgMtime = [System.IO.File]::GetLastWriteTime($ConfigFile) } catch { $script:cfgMtime = $null }
 $script:last10 = ""; $script:last0 = ""; $script:lastMorning = ""
 $timer.Start()
 Apply-Compact

@@ -207,8 +207,35 @@ function updateTrayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate(items));
 }
 
+const THEME_BG = { gold: '#06281F', green: '#03231A', mono: '#121214', midnight: '#0A0E23', desert: '#F3EAD8', glass: '#241547' };
+function trayIconPath(theme) {
+  const p = path.join(__dirname, 'tray-icons', `tray-${theme}.png`);
+  return fs.existsSync(p) ? p : path.join(__dirname, 'app', 'icon-192.png');
+}
+function applyTheme(theme) {
+  if (!theme) return;
+  try {
+    if (tray) tray.setImage(nativeImage.createFromPath(trayIconPath(theme)).resize({ width: 16, height: 16 }));
+  } catch {}
+  try {
+    if (win && !win.isDestroyed() && THEME_BG[theme]) win.setBackgroundColor(THEME_BG[theme]);
+  } catch {}
+}
+function initialTheme() {
+  try {
+    const candidates = [path.join(__dirname, '..', 'config.json'), path.join(process.resourcesPath || '', '..', 'config.json')];
+    for (const p of candidates) {
+      if (fs.existsSync(p)) {
+        const c = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (c && c.theme) return c.theme;
+      }
+    }
+  } catch {}
+  return 'gold';
+}
+
 function createTray() {
-  const img = nativeImage.createFromPath(path.join(__dirname, 'app', 'icon-192.png'));
+  const img = nativeImage.createFromPath(trayIconPath(initialTheme()));
   tray = new Tray(img.resize({ width: 16, height: 16 }));
   tray.setToolTip('Намаз');
   updateTrayMenu();
@@ -245,6 +272,7 @@ ipcMain.on('sync-config', (event, cfg) => {
         break;
       }
     }
+    if (cfg && cfg.theme) applyTheme(cfg.theme);
   } catch (e) {
     console.warn('Config sync error:', e);
   }
