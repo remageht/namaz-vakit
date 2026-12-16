@@ -16,6 +16,8 @@ public class WinApi {
   [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);
   [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
   public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public uint cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge; public RECT rc; public IntPtr lParam; }
+  [DllImport("shell32.dll")] public static extern IntPtr SHAppBarMessage(uint dwMessage, ref APPBARDATA pData);
 }
 "@
 
@@ -59,8 +61,10 @@ if (Test-Path -LiteralPath $ConfigFile) {
     if ($cfg.showCountdown -ne $null) { $ShowCD = [bool]$cfg.showCountdown }
     if ($cfg.showSeconds -ne $null) { $ShowSec = [bool]$cfg.showSeconds }
     if ($cfg.compact -ne $null) { $Compact = [bool]$cfg.compact }
+$DockTaskbar = $false
     if ($cfg.reminderMinutes -ne $null) { $RemMin = [int]$cfg.reminderMinutes }
     if ($cfg.theme -ne $null -and $cfg.theme -ne "") { $Theme = [string]$cfg.theme }
+if ($cfg.dockTaskbar -ne $null) { $DockTaskbar = [bool]$cfg.dockTaskbar }
   } catch {}
 }
 $STR = @{
@@ -788,6 +792,48 @@ function Set-LabelFont($label, $size, $bold) {
   $label.Font = New-AppFont $size $bold
 }
 
+# AppBar: панель встраивается в панель задач (резервирует область у нижнего края, слева) —
+# ближайший к нативному вид на Windows: соседствует с кнопками/виджетами, не перекрывает окна.
+$ABM_NEW = 0; $ABM_REMOVE = 1; $ABM_QUERYPOS = 2; $ABM_SETPOS = 14; $ABE_BOTTOM = 3
+function New-AppBarData {
+  $abd = New-Object WinApi+APPBARDATA
+  $abd.cbSize = [System.Runtime.InteropServices.Marshal]::SizeOf($abd)
+  $abd.hWnd = $panel.Handle
+  $abd.uEdge = $ABE_BOTTOM
+  return $abd
+}
+function Set-AppBarPos {
+  try {
+    if (-not $script:DockTaskbar -or -not $panel) { return }
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $abd = New-AppBarData
+    # ВАЖНО: поля вложенной структуры нельзя присваивать по отдельности ($abd.rc.Left = .. не пишет обратно в PS)
+    $rc = New-Object WinApi+RECT
+    $rc.Left = $b.Left; $rc.Right = $b.Left + $panel.Width + 8
+    $rc.Top = $b.Bottom - $panel.Height; $rc.Bottom = $b.Bottom
+    $abd.rc = $rc
+    [void][WinApi]::SHAppBarMessage($ABM_SETPOS, [ref]$abd)
+    $panel.Location = New-Object System.Drawing.Point($rc.Left, $rc.Top)
+    Log ("APPBAR pos: " + $panel.Location + " size=" + $panel.Size + " visible=" + $panel.Visible + " topmost=" + $panel.TopMost)
+  } catch { Log ("APPBAR-POS-ERR: " + $_.Exception.Message) }
+}
+function Register-AppBar {
+  try {
+    $abd = New-AppBarData
+    [void][WinApi]::SHAppBarMessage($ABM_NEW, [ref]$abd)
+    # TopMost НЕ снимаем: панель задач Win11 перекрывает AppBar-окно без него (проверено вживую)
+    Set-AppBarPos
+    Log "Панель встроена в панель задач (AppBar)"
+  } catch { Log ("APPBAR-REG-ERR: " + $_.Exception.Message) }
+}
+function Unregister-AppBar {
+  try {
+    $abd = New-AppBarData
+    [void][WinApi]::SHAppBarMessage($ABM_REMOVE, [ref]$abd)
+    $panel.TopMost = $true
+  } catch {}
+}
+
 function Set-RoundedRegion($form, $radius) {
   try {
     $w = $form.Width; $h = $form.Height; $d = $radius * 2
@@ -829,6 +875,7 @@ function Apply-Compact {
     $barFill.Size = New-Object System.Drawing.Size(0, 5)
   }
   Set-RoundedRegion $panel 14
+  if ($script:DockTaskbar) { Set-AppBarPos }
 }
 
 function Apply-Theme($t) {
@@ -879,7 +926,7 @@ function Apply-Theme($t) {
 }
 
 function Save-Config {
-  @{ latitude=$Lat; longitude=$Lon; method=$Method; school=$School; place=$Place; lang=$Lang; startup=$StartupOn; showCountdown=$ShowCD; showSeconds=$ShowSec; compact=$Compact; reminderMinutes=$RemMin; theme=$Theme } | ConvertTo-Json | Set-Content -LiteralPath $ConfigFile -Encoding UTF8
+  @{ latitude=$Lat; longitude=$Lon; method=$Method; school=$School; place=$Place; lang=$Lang; startup=$StartupOn; showCountdown=$ShowCD; showSeconds=$ShowSec; compact=$Compact; reminderMinutes=$RemMin; theme=$Theme; dockTaskbar=$DockTaskbar } | ConvertTo-Json | Set-Content -LiteralPath $ConfigFile -Encoding UTF8
 }
 
 function Set-Startup($on) {
@@ -906,7 +953,7 @@ $settings.TopMost = $true
 $settings.ShowInTaskbar = $false
 $settings.BackColor = [System.Drawing.Color]::FromArgb(32,32,32)
 $settings.ForeColor = [System.Drawing.Color]::White
-$settings.Size = New-Object System.Drawing.Size(320, 340)
+$settings.Size = New-Object System.Drawing.Size(320, 366)
 function Add-CB($text, $y) {
   $c = New-Object System.Windows.Forms.CheckBox
   $c.Text = $text; $c.AutoSize = $true
@@ -931,22 +978,23 @@ $cbStartup = Add-CB "Автозапуск Windows" 64
 $cbCD = Add-CB "Показывать обратный отсчёт" 92
 $cbSec = Add-CB "Показывать секунды" 120
 $cbCompact = Add-CB "Компактный режим" 148
+$cbDock = Add-CB "Встроить в панель задач" 176
 $slRem = New-Object System.Windows.Forms.Label
 $slRem.Text = "Напоминание за (мин, 0=выкл)"; $slRem.AutoSize = $true
-$slRem.Location = New-Object System.Drawing.Point(14, 178)
+$slRem.Location = New-Object System.Drawing.Point(14, 204)
 $slRem.ForeColor = [System.Drawing.Color]::White
 $settings.Controls.Add($slRem)
 $numRem = New-Object System.Windows.Forms.NumericUpDown
 $numRem.Minimum = 0; $numRem.Maximum = 60
-$numRem.Location = New-Object System.Drawing.Point(14, 198)
+$numRem.Location = New-Object System.Drawing.Point(14, 224)
 $numRem.Width = 80
 $settings.Controls.Add($numRem)
 $btnSave = New-Object System.Windows.Forms.Button
-$btnSave.Text = "Сохранить"; $btnSave.Location = New-Object System.Drawing.Point(14, 240)
+$btnSave.Text = "Сохранить"; $btnSave.Location = New-Object System.Drawing.Point(14, 266)
 $btnSave.DialogResult = "OK"
 $settings.Controls.Add($btnSave)
 $btnCancel = New-Object System.Windows.Forms.Button
-$btnCancel.Text = "Отмена"; $btnCancel.Location = New-Object System.Drawing.Point(110, 240)
+$btnCancel.Text = "Отмена"; $btnCancel.Location = New-Object System.Drawing.Point(110, 266)
 $btnCancel.DialogResult = "Cancel"
 $settings.Controls.Add($btnCancel)
 $settings.AcceptButton = $btnSave
@@ -957,6 +1005,7 @@ function Show-Settings {
   $cbCD.Checked = $ShowCD
   $cbSec.Checked = $ShowSec
   $cbCompact.Checked = $Compact
+  $cbDock.Checked = $DockTaskbar
   $numRem.Value = $RemMin
   if ($settings.ShowDialog() -eq "OK") {
     if ($cbLang.SelectedIndex -eq 1) { $script:Lang = "tt" } elseif ($cbLang.SelectedIndex -eq 2) { $script:Lang = "en" } else { $script:Lang = "ru" }
@@ -964,10 +1013,12 @@ function Show-Settings {
     $script:ShowCD = $cbCD.Checked
     $script:ShowSec = $cbSec.Checked
     $script:Compact = $cbCompact.Checked
+    $script:DockTaskbar = $cbDock.Checked
     $script:RemMin = [int]$numRem.Value
     Update-Lang
     Apply-Compact
 Apply-Theme $Theme
+    if ($script:DockTaskbar) { Register-AppBar } else { Unregister-AppBar }
     Set-Startup $StartupOn
     Save-Config
     Log "Настройки сохранены"
@@ -1014,7 +1065,7 @@ try {
   }
   $scr = [System.Windows.Forms.Screen]::PrimaryScreen
   $w = $scr.WorkingArea
-  if (-not $script:userMoved) {
+  if (-not $script:userMoved -and -not $script:DockTaskbar) {
     $defX = $w.Left + 20
     $defY = $w.Bottom - $panel.Height - 10
     if ($panel.Left -ne $defX -or $panel.Top -ne $defY) {
@@ -1024,7 +1075,7 @@ try {
   $vis = (-not $script:userHidden)
   if ($panel.Visible -ne $vis) { $panel.Visible = $vis; Log ("panel visible -> " + $vis) }
   if ($panel.WindowState -eq [System.Windows.Forms.FormWindowState]::Minimized) { try { $panel.WindowState = [System.Windows.Forms.FormWindowState]::Normal; Log "panel restored from minimized" } catch {} }
-  if ($vis) { try { [void][WinApi]::SetWindowPos($panel.Handle, [IntPtr](-1), 0, 0, 0, 0, 0x0033) } catch {} }
+  if ($vis -and -not $script:DockTaskbar) { try { [void][WinApi]::SetWindowPos($panel.Handle, [IntPtr](-1), 0, 0, 0, 0, 0x0033) } catch {} }
   $tipText = "{0} {1} -{2}" -f $Names[$next.key], $next.date.ToString("HH:mm"), $cd
   if ($tipText.Length -gt 63) { $tipText = $tipText.Substring(0, 63) }
   $ni.Text = $tipText
@@ -1057,6 +1108,7 @@ $script:last10 = ""; $script:last0 = ""; $script:lastMorning = ""
 $timer.Start()
 Apply-Compact
 Apply-Theme $Theme
+if ($DockTaskbar) { Register-AppBar }
 try { $ex = [WinApi]::GetWindowLongPtr($panel.Handle, -20); [void][WinApi]::SetWindowLongPtr($panel.Handle, -20, [IntPtr](([int64]$ex -bor 0x80))) } catch {}
 try {
   $corner = 2

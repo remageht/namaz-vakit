@@ -153,7 +153,29 @@ function autostartEnabled() {
   }
 }
 
+function updateJumpList() {
+  // Jump List кнопки в панели задач (правый клик по иконке): следующий намаз + открыть
+  if (process.platform !== 'win32') return;
+  try {
+    const d = latestTrayData;
+    const exe = process.execPath;
+    const tasks = [];
+    if (d && d.nextName && d.nextTime) {
+      tasks.push({
+        type: 'task', title: `Следующий: ${d.nextName} в ${d.nextTime}${d.countdownText ? ` (осталось ${d.countdownText})` : ''}`,
+        program: exe, path: exe, args: '', iconPath: exe, iconIndex: 0, description: 'Открыть Намаз'
+      });
+    }
+    tasks.push({
+      type: 'task', title: 'Открыть Намаз', program: exe, path: exe, args: '',
+      iconPath: exe, iconIndex: 0, description: 'Открыть окно приложения'
+    });
+    app.setJumpList([{ name: 'Намаз', items: tasks }]);
+  } catch {}
+}
+
 function updateTrayMenu() {
+  updateJumpList();
   if (!tray) return;
   const items = [
     { label: '🕌 Открыть Намаз', click: () => showWin() },
@@ -246,14 +268,30 @@ function createTray() {
 }
 
 ipcMain.on('update-tray', (event, data) => {
-  if (!tray || !data) return;
+  if (!data) return;
   latestTrayData = data;
   try {
-    const title = data.nextName && data.nextTime ?
-      `Намаз · ${data.nextName} ${data.nextTime} (осталось ${data.countdownText || ''})` :
-      'Намаз';
-    tray.setToolTip(title);
-    updateTrayMenu();
+    if (tray) {
+      const title = data.nextName && data.nextTime ?
+        `Намаз · ${data.nextName} ${data.nextTime} (осталось ${data.countdownText || ''})` :
+        'Намаз';
+      tray.setToolTip(title);
+      updateTrayMenu();
+    }
+    // Нативная кнопка в панели задач: прогресс до следующего намаза + бейдж с часами
+    if (win && !win.isDestroyed()) {
+      if (typeof data.progress === 'number' && isFinite(data.progress)) {
+        try { win.setProgressBar(Math.max(0, Math.min(1, data.progress))); } catch {}
+      }
+      if (typeof data.hoursLeft === 'number') {
+        try {
+          const hrs = Math.max(0, Math.floor(data.hoursLeft));
+          const name = hrs > 12 ? 'plus' : String(hrs);
+          const p = path.join(__dirname, 'overlay', `overlay-${name}.png`);
+          if (fs.existsSync(p)) win.setOverlayIcon(nativeImage.createFromPath(p), `До намаза: ${data.countdownText || ''}`);
+        } catch {}
+      }
+    }
   } catch (e) {
     console.warn('Tray update error:', e);
   }
@@ -268,7 +306,12 @@ ipcMain.on('sync-config', (event, cfg) => {
     for (const p of candidates) {
       const dir = path.dirname(p);
       if (fs.existsSync(dir)) {
-        fs.writeFileSync(p, JSON.stringify(cfg, null, 2), 'utf8');
+        // Слияние с существующим конфигом: не затираем виджетные поля (dockTaskbar, compact, reminderMinutes)
+        let merged = cfg;
+        try {
+          if (fs.existsSync(p)) merged = { ...JSON.parse(fs.readFileSync(p, 'utf8')), ...cfg };
+        } catch {}
+        fs.writeFileSync(p, JSON.stringify(merged, null, 2), 'utf8');
         break;
       }
     }
