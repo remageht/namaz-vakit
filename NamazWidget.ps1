@@ -848,7 +848,37 @@ function Set-RoundedRegion($form, $radius) {
   } catch {}
 }
 
+function Get-TaskbarHeight {
+  try {
+    $r = New-Object WinApi+RECT
+    $h = [WinApi]::FindWindow("Shell_TrayWnd", $null)
+    if ($h -ne [IntPtr]::Zero -and [WinApi]::GetWindowRect($h, [ref]$r)) {
+      $th = $r.Bottom - $r.Top
+      if ($th -ge 30 -and $th -le 120) { return $th }
+    }
+  } catch {}
+  return 48
+}
+
 function Apply-Compact {
+  if ($script:DockTaskbar) {
+    # Режим AppBar: плашка ровно высотой панели задач, встык — выглядит её сегментом
+    $th = Get-TaskbarHeight
+    $panel.Size = New-Object System.Drawing.Size(210, $th)
+    $pic.Size = New-Object System.Drawing.Size(36, 36)
+    $pic.Location = New-Object System.Drawing.Point(10, [int](($th - 36) / 2))
+    Set-LabelFont $lblMain 12 $true
+    $lblMain.Location = New-Object System.Drawing.Point(56, 2)
+    Set-LabelFont $lblSub 9 $false
+    $lblSub.Location = New-Object System.Drawing.Point(56, [int]($th / 2) - 2)
+    $barTrack.Location = New-Object System.Drawing.Point(56, $th - 6)
+    $barTrack.Size = New-Object System.Drawing.Size(142, 4)
+    $barFill.Location = New-Object System.Drawing.Point(56, $th - 6)
+    $barFill.Size = New-Object System.Drawing.Size(0, 4)
+    try { $panel.Region = New-Object System.Drawing.Region((New-Object System.Drawing.Rectangle(0, 0, $panel.Width, $panel.Height))) } catch {}
+    Set-AppBarPos
+    return
+  }
   if ($Compact) {
     $panel.Size = New-Object System.Drawing.Size(150, 50)
     $pic.Size = New-Object System.Drawing.Size(28, 28)
@@ -1063,6 +1093,20 @@ try {
       $barFill.Width = [int]($barTrack.Width * $pct)
     } catch {}
   }
+  # Полноэкранное приложение (игра/видео/презентация): плашка и всплывающая панель прячемся
+  $fs = $false
+  try {
+    $fgH = [WinApi]::GetForegroundWindow()
+    if ($fgH -ne [IntPtr]::Zero -and $fgH -ne $panel.Handle -and (-not $sched -or $fgH -ne $sched.Handle)) {
+      $fr = New-Object WinApi+RECT
+      if ([WinApi]::GetWindowRect($fgH, [ref]$fr)) {
+        $sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+        if ($fr.Left -le $sb.Left + 2 -and $fr.Top -le $sb.Top + 2 -and $fr.Right -ge $sb.Right - 2 -and $fr.Bottom -ge $sb.Bottom - 2) { $fs = $true }
+      }
+    }
+  } catch {}
+  if ($fs -and $sched -and $sched.Visible) { try { $sched.Hide() } catch {} }
+  if ($fs -ne $script:wasFs) { $script:wasFs = $fs; Log ("Fullscreen: " + $fs) }
   $scr = [System.Windows.Forms.Screen]::PrimaryScreen
   $w = $scr.WorkingArea
   if (-not $script:userMoved -and -not $script:DockTaskbar) {
@@ -1072,10 +1116,10 @@ try {
       $panel.Location = New-Object System.Drawing.Point($defX, $defY)
     }
   }
-  $vis = (-not $script:userHidden)
+  $vis = (-not $script:userHidden -and -not $fs)
   if ($panel.Visible -ne $vis) { $panel.Visible = $vis; Log ("panel visible -> " + $vis) }
   if ($panel.WindowState -eq [System.Windows.Forms.FormWindowState]::Minimized) { try { $panel.WindowState = [System.Windows.Forms.FormWindowState]::Normal; Log "panel restored from minimized" } catch {} }
-  if ($vis -and -not $script:DockTaskbar) { try { [void][WinApi]::SetWindowPos($panel.Handle, [IntPtr](-1), 0, 0, 0, 0, 0x0033) } catch {} }
+  if ($vis) { try { [void][WinApi]::SetWindowPos($panel.Handle, [IntPtr](-1), 0, 0, 0, 0, 0x0033) } catch {} }
   $tipText = "{0} {1} -{2}" -f $Names[$next.key], $next.date.ToString("HH:mm"), $cd
   if ($tipText.Length -gt 63) { $tipText = $tipText.Substring(0, 63) }
   $ni.Text = $tipText

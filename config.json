@@ -8,5 +8,6 @@
   "theme": "gold",
   "showCountdown": true,
   "showSeconds": true,
-  "startup": true
+  "startup": true,
+  "dockTaskbar": true
 }
