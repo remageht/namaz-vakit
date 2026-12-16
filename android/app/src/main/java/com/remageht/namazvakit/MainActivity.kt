@@ -126,6 +126,31 @@ class HostBridge(
     }
 
     @JavascriptInterface
+    fun setTheme(theme: String) {
+        // Статус/навигация Android следуют за темой приложения (системный splash — статичен по XML)
+        val colors = mapOf(
+            "gold" to android.graphics.Color.parseColor("#06281F"),
+            "green" to android.graphics.Color.parseColor("#03231A"),
+            "mono" to android.graphics.Color.parseColor("#121214"),
+            "midnight" to android.graphics.Color.parseColor("#0A0E23"),
+            "desert" to android.graphics.Color.parseColor("#F3EAD8"),
+            "glass" to android.graphics.Color.parseColor("#241547")
+        )
+        val c = colors[theme] ?: return
+        activity.runOnUiThread {
+            try {
+                activity.window.statusBarColor = c
+                activity.window.navigationBarColor = c
+                @Suppress("DEPRECATION")
+                val lightFlag = android.view.WindowManager.LayoutParams.FLAG_LIGHT_STATUS_BAR
+                activity.window.decorView.systemUiVisibility =
+                    if (theme == "desert") activity.window.decorView.systemUiVisibility or lightFlag
+                    else activity.window.decorView.systemUiVisibility and lightFlag.inv()
+            } catch (_: Exception) {}
+        }
+    }
+
+    @JavascriptInterface
     fun hasNativeQuranCache(): Boolean = true
 
     @JavascriptInterface

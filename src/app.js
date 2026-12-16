@@ -4183,6 +4183,7 @@ function setAppTheme(theme) {
   // Фавиконка PWA под тему (иконка установленного приложения — на стороне ОС, не меняется)
   const favEl = document.querySelector('link[rel="icon"]');
   if (favEl) favEl.setAttribute('href', theme === 'gold' ? 'icon-192.png' : `icon-${theme}.png`);
+  try { if (window.NamazHost && window.NamazHost.setTheme) window.NamazHost.setTheme(theme); } catch (e) {}
   // Цвет системной строки/статуса — под тему
   const metaColors = { gold: '#06281f', green: '#03231a', mono: '#121214', midnight: '#0a0e23', desert: '#f3ead8', glass: '#241547' };
   const metaEl = document.querySelector('meta[name="theme-color"]');

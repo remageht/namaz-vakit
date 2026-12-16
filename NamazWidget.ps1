@@ -425,7 +425,7 @@ $panel.FormBorderStyle = "None"
 $panel.TopMost = $true
 $panel.ShowInTaskbar = $false
 $panel.BackColor = [System.Drawing.Color]::FromArgb(16, 32, 26)
-$panel.Opacity = 0.94
+$panel.Opacity = 1.0
 $panel.Size = New-Object System.Drawing.Size(210, 64)
 $panel.Controls.Add($pic)
 $panel.Controls.Add($lblMain)
@@ -804,28 +804,28 @@ function Set-RoundedRegion($form, $radius) {
 
 function Apply-Compact {
   if ($Compact) {
-    $panel.Size = New-Object System.Drawing.Size(150, 46)
+    $panel.Size = New-Object System.Drawing.Size(150, 50)
     $pic.Size = New-Object System.Drawing.Size(28, 28)
     $pic.Location = New-Object System.Drawing.Point(8, 9)
     Set-LabelFont $lblMain 10 $true
     $lblMain.Location = New-Object System.Drawing.Point(44, 4)
     Set-LabelFont $lblSub 8.5 $false
     $lblSub.Location = New-Object System.Drawing.Point(44, 22)
-    $barTrack.Location = New-Object System.Drawing.Point(44, 38)
+    $barTrack.Location = New-Object System.Drawing.Point(44, 42)
     $barTrack.Size = New-Object System.Drawing.Size(98, 4)
-    $barFill.Location = New-Object System.Drawing.Point(44, 38)
+    $barFill.Location = New-Object System.Drawing.Point(44, 42)
     $barFill.Size = New-Object System.Drawing.Size(0, 4)
   } else {
-    $panel.Size = New-Object System.Drawing.Size(210, 64)
+    $panel.Size = New-Object System.Drawing.Size(210, 68)
     $pic.Size = New-Object System.Drawing.Size(40, 40)
     $pic.Location = New-Object System.Drawing.Point(12, 12)
     Set-LabelFont $lblMain 13 $true
     $lblMain.Location = New-Object System.Drawing.Point(62, 7)
     Set-LabelFont $lblSub 10 $false
     $lblSub.Location = New-Object System.Drawing.Point(62, 29)
-    $barTrack.Location = New-Object System.Drawing.Point(62, 52)
+    $barTrack.Location = New-Object System.Drawing.Point(62, 56)
     $barTrack.Size = New-Object System.Drawing.Size(136, 5)
-    $barFill.Location = New-Object System.Drawing.Point(62, 52)
+    $barFill.Location = New-Object System.Drawing.Point(62, 56)
     $barFill.Size = New-Object System.Drawing.Size(0, 5)
   }
   Set-RoundedRegion $panel 14
@@ -868,6 +868,10 @@ function Apply-Theme($t) {
   if ($panel) { $panel.BackColor = $script:ThemePanel }
   if ($barTrack) { try { $barTrack.BackColor = [System.Drawing.Color]::FromArgb(70, $script:ThemeSub) } catch {} }
   if ($barFill) { $barFill.BackColor = $script:ThemeAccent }
+  # Всплывающая панель дня следует за темой (раньше была всегда тёмной)
+  if ($sched) { $sched.BackColor = $script:ThemePanel }
+  $lightText = if ($t -eq 'desert') { [System.Drawing.Color]::FromArgb(44, 42, 28) } else { [System.Drawing.Color]::FromArgb(238, 238, 238) }
+  foreach ($c in @($shDay, $shHijri, $shPlace, $l1, $l2, $l3, $ayah)) { if ($c) { $c.ForeColor = $lightText } }
   if ($shTitle) { $shTitle.ForeColor = $script:ThemeAccent }
   if ($shName)  { $shName.ForeColor = $script:ThemeAccent }
   if ($lblMain) { $lblMain.ForeColor = $script:ThemeAccent }
