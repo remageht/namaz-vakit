@@ -278,19 +278,10 @@ ipcMain.on('update-tray', (event, data) => {
       tray.setToolTip(title);
       updateTrayMenu();
     }
-    // Нативная кнопка в панели задач: прогресс до следующего намаза + бейдж с часами
+    // Кнопка в панели задач без бейджей/прогресса (по просьбе: висящий бейдж с часами раздражал).
+    // Один раз сбрасываем ранее выставленные значения после обновления.
     if (win && !win.isDestroyed()) {
-      if (typeof data.progress === 'number' && isFinite(data.progress)) {
-        try { win.setProgressBar(Math.max(0, Math.min(1, data.progress))); } catch {}
-      }
-      if (typeof data.hoursLeft === 'number') {
-        try {
-          const hrs = Math.max(0, Math.floor(data.hoursLeft));
-          const name = hrs > 12 ? 'plus' : String(hrs);
-          const p = path.join(__dirname, 'overlay', `overlay-${name}.png`);
-          if (fs.existsSync(p)) win.setOverlayIcon(nativeImage.createFromPath(p), `До намаза: ${data.countdownText || ''}`);
-        } catch {}
-      }
+      try { win.setProgressBar(-1); win.setOverlayIcon(null, ''); } catch {}
     }
   } catch (e) {
     console.warn('Tray update error:', e);

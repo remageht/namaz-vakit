@@ -424,6 +424,12 @@ $barFill = New-Object System.Windows.Forms.Panel
 $barFill.Size = New-Object System.Drawing.Size(0, 5)
 $barFill.Location = New-Object System.Drawing.Point(62, 52)
 $barFill.BackColor = [System.Drawing.Color]::FromArgb(212, 175, 55)
+# Вертикальный разделитель справа в dock-режиме (как у штатных сегментов панели задач)
+$sepRight = New-Object System.Windows.Forms.Panel
+$sepRight.Size = New-Object System.Drawing.Size(1, 48)
+$sepRight.Location = New-Object System.Drawing.Point(209, 0)
+$sepRight.BackColor = [System.Drawing.Color]::FromArgb(70, 255, 255, 255)
+$sepRight.Visible = $false
 $panel = New-Object System.Windows.Forms.Form
 $panel.FormBorderStyle = "None"
 $panel.TopMost = $true
@@ -436,6 +442,7 @@ $panel.Controls.Add($lblMain)
 $panel.Controls.Add($lblSub)
 $panel.Controls.Add($barTrack)
 $panel.Controls.Add($barFill)
+$panel.Controls.Add($sepRight)
 $scr = [System.Windows.Forms.Screen]::PrimaryScreen
 $w = $scr.WorkingArea
 $wa = $w
@@ -848,6 +855,14 @@ function Set-RoundedRegion($form, $radius) {
   } catch {}
 }
 
+function Get-OsLightTheme {
+  # Светлая/тёмная тема самой Windows (панель задач) — для dock-режима «вшитой» плашки
+  try {
+    $v = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name 'SystemUsesLightTheme' -ErrorAction Stop
+    return [bool]$v
+  } catch { return $false }
+}
+
 function Get-TaskbarHeight {
   try {
     $r = New-Object WinApi+RECT
@@ -862,9 +877,13 @@ function Get-TaskbarHeight {
 
 function Apply-Compact {
   if ($script:DockTaskbar) {
-    # Режим AppBar: плашка ровно высотой панели задач, встык — выглядит её сегментом
+    # Режим AppBar: плашка ровно высотой панели задач, встык — выглядит её сегментом.
+    # Ширина как у штатного виджета погоды слева (260px), справа — тонкий разделитель.
     $th = Get-TaskbarHeight
-    $panel.Size = New-Object System.Drawing.Size(210, $th)
+    $panel.Size = New-Object System.Drawing.Size(260, $th)
+    $sepRight.Visible = $true
+    $sepRight.Size = New-Object System.Drawing.Size(1, $th)
+    $sepRight.Location = New-Object System.Drawing.Point(259, 0)
     $pic.Size = New-Object System.Drawing.Size(36, 36)
     $pic.Location = New-Object System.Drawing.Point(10, [int](($th - 36) / 2))
     Set-LabelFont $lblMain 12 $true
@@ -872,13 +891,14 @@ function Apply-Compact {
     Set-LabelFont $lblSub 9 $false
     $lblSub.Location = New-Object System.Drawing.Point(56, [int]($th / 2) - 2)
     $barTrack.Location = New-Object System.Drawing.Point(56, $th - 6)
-    $barTrack.Size = New-Object System.Drawing.Size(142, 4)
+    $barTrack.Size = New-Object System.Drawing.Size(192, 4)
     $barFill.Location = New-Object System.Drawing.Point(56, $th - 6)
     $barFill.Size = New-Object System.Drawing.Size(0, 4)
     try { $panel.Region = New-Object System.Drawing.Region((New-Object System.Drawing.Rectangle(0, 0, $panel.Width, $panel.Height))) } catch {}
     Set-AppBarPos
     return
   }
+  $sepRight.Visible = $false
   if ($Compact) {
     $panel.Size = New-Object System.Drawing.Size(150, 50)
     $pic.Size = New-Object System.Drawing.Size(28, 28)
@@ -953,6 +973,26 @@ function Apply-Theme($t) {
   if ($shName)  { $shName.ForeColor = $script:ThemeAccent }
   if ($lblMain) { $lblMain.ForeColor = $script:ThemeAccent }
   if ($lblSub)  { $lblSub.ForeColor = $script:ThemeSub }
+  # Dock-режим: плашка повторяет саму панель задач Windows (нейтральный цвет + тема ОС),
+  # а не тему приложения — так она выглядит её родным сегментом. Всплывающая панель при этом
+  # остаётся в теме приложения выше.
+  if ($script:DockTaskbar -and $panel) {
+    $script:osLight = Get-OsLightTheme
+    if ($script:osLight) {
+      $panel.BackColor = [System.Drawing.Color]::FromArgb(243, 243, 243)
+      if ($lblMain) { $lblMain.ForeColor = [System.Drawing.Color]::FromArgb(27, 27, 27) }
+      if ($lblSub) { $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(96, 96, 96) }
+      try { $barTrack.BackColor = [System.Drawing.Color]::FromArgb(60, 0, 0, 0) } catch {}
+      if ($sepRight) { $sepRight.BackColor = [System.Drawing.Color]::FromArgb(210, 210, 210) }
+    } else {
+      $panel.BackColor = [System.Drawing.Color]::FromArgb(33, 33, 33)
+      if ($lblMain) { $lblMain.ForeColor = [System.Drawing.Color]::FromArgb(255, 255, 255) }
+      if ($lblSub) { $lblSub.ForeColor = [System.Drawing.Color]::FromArgb(185, 185, 185) }
+      try { $barTrack.BackColor = [System.Drawing.Color]::FromArgb(70, 255, 255, 255) } catch {}
+      if ($sepRight) { $sepRight.BackColor = [System.Drawing.Color]::FromArgb(70, 255, 255, 255) }
+    }
+    if ($barFill) { $barFill.BackColor = $script:ThemeAccent }
+  }
 }
 
 function Save-Config {
@@ -1075,6 +1115,11 @@ try {
       }
     } catch {}
   }
+  # Dock-режим: следим за светлой/тёмной темой самой Windows (раз в ~10 сек)
+  $script:tickCount++
+  if ($script:DockTaskbar -and ($script:tickCount % 40 -eq 0)) {
+    try { if ((Get-OsLightTheme) -ne $script:osLight) { Apply-Theme $script:Theme } } catch {}
+  }
   $now = Get-Date
   if ((Get-Date).ToString("dd-MM-yyyy") -ne $script:day) { $script:timings = Get-Timings; $script:day = (Get-Date).ToString("dd-MM-yyyy") }
   $next = $null
@@ -1148,6 +1193,7 @@ try {
 })
 $script:day = (Get-Date).ToString("dd-MM-yyyy")
 try { $script:cfgMtime = [System.IO.File]::GetLastWriteTime($ConfigFile) } catch { $script:cfgMtime = $null }
+$script:tickCount = 0; $script:osLight = $null; $script:wasFs = $false
 $script:last10 = ""; $script:last0 = ""; $script:lastMorning = ""
 $timer.Start()
 Apply-Compact

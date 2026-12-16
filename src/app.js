@@ -1562,22 +1562,11 @@ setInterval(() => {
   if (window.NamazDesktop && window.NamazDesktop.updateTray && (s === 0 || typeof _lastTraySent === 'undefined' || now - _lastTraySent > 25000)) {
     window._lastTraySent = now;
     const cdText = `${h > 0 ? h + ' ' + (langObj.hours || 'ч') + ' ' : ''}${m} ${langObj.mins || 'мин'}`;
-    // Доля прошедшего интервала между предыдущим и следующим намазом (прогресс в панели задач)
-    let _prog = null;
-    try {
-      let _prev = null;
-      for (const _k of ORDER) { const _d = parsePrayerDate(timings[_k], 0); if (_d <= now) _prev = _d; }
-      if (!_prev) _prev = parsePrayerDate(timings['Isha'], -1);
-      const _total = nextPrayer.date - _prev;
-      if (_total > 0) _prog = Math.max(0, Math.min(1, (now - _prev) / _total));
-    } catch (e) {}
     window.NamazDesktop.updateTray({
       nextKey: nextPrayer.key,
       nextName: pNames[nextPrayer.key] || nextPrayer.name,
       nextTime: nextPrayer.date.toTimeString().slice(0, 5),
       countdownText: cdText,
-      progress: _prog,
-      hoursLeft: h,
       times: timings,
       labels: pNames
     });

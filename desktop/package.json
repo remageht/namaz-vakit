@@ -24,7 +24,6 @@
       "preload.js",
       "app/**/*",
       "tray-icons/**/*",
-      "overlay/**/*",
       "package.json"
     ],
     "directories": {
